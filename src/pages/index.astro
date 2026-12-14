@@ -5,7 +5,7 @@ import BrandLogo from '../components/BrandLogo.astro';
 import AffLink from '../components/AffLink.astro';
 import Disclosure from '../components/Disclosure.astro';
 import { page, ARTICLE_PLAN, abs } from '../lib/site.mjs';
-import { getProviders, byTag, yuan, clean, clientSummary, subscriptionSummary, CATEGORIES, monthlyPlans, yearlyPacks, dataPacks } from '../lib/providers.mjs';
+import { getProviders, byTag, yuan, clientSummary, subscriptionSummary, CATEGORIES, CATEGORY_INTRO, audienceOf, monthlyPlans, yearlyPacks, dataPacks } from '../lib/providers.mjs';
 import { DIMENSIONS } from '../lib/scoring.mjs';
 import { FAQS } from '../data/faq.mjs';
 import { CHANGELOG } from '../data/changelog.mjs';
@@ -29,21 +29,7 @@ const brandsWithDataPack = new Set(dp.map((r) => r.provider.slug)).size;
 const articles = ARTICLE_PLAN.filter((a) => a.status === 'published');
 const homeFaq = FAQS.filter((f) => f.home);
 // 推荐榜按“主类别”（品牌的第一个分类标签）分组，组内保持编辑推荐顺序；其他标签显示在卡片上
-const CAT_INTRO = {
-  editorPick: '编辑推荐顺序第 1 位，也是资料库中新手关键资料最完整的一家。第一次挑选时，可以先从这里了解。',
-  stabilityData: '资料库收录了站长提供的节点延迟截图。截图只代表某一个时段，但可以先看看测试时段与节点响应情况。',
-  supportData: '客服渠道、服务时间与退款说明写得比较清楚，适合在意售后、担心出了问题找不到人的新手。',
-  clientEasy: 'Windows、macOS、Android、iOS 都有专属客户端，iPhone 也不用借助第三方应用，登录即可连接。',
-  shortTerm: '有月付 ¥15 以内的档位或按天、按周付费的套餐，适合先花小钱试一试。',
-  lowBudget: '最低月付不超过 ¥20，预算有限时可以先从这里看起。',
-  general: '资料齐全，但没有进入以上类别的品牌。',
-};
-const recGroups = CATEGORIES.map((c) => ({ ...c, intro: CAT_INTRO[c.id], items: recommended.filter((x) => x.tags[0] === c.id) })).filter((g) => g.items.length);
-// 适合人群：取资料库“适合人群”字段的前 4 项（品牌说明）
-const audienceOf = (x) => {
-  const parts = clean(x.audience || '').split(/[、，,；;]/).map((s) => s.trim()).filter(Boolean);
-  return parts.length ? parts.slice(0, 4).join('、') + (parts.length > 4 ? ' 等' : '') : '资料库未收录';
-};
+const recGroups = CATEGORIES.map((c) => ({ ...c, intro: CATEGORY_INTRO[c.id], items: recommended.filter((x) => x.tags[0] === c.id) })).filter((g) => g.items.length);
 const ex = pick.plans.cycle[0];
 
 const itemList = {

@@ -18,6 +18,23 @@ export const CATEGORIES = [
 ];
 const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
+// 面向新手的类别介绍（首页推荐榜与 README 共用）
+export const CATEGORY_INTRO = {
+  editorPick: '编辑推荐顺序第 1 位，也是资料库中新手关键资料最完整的一家。第一次挑选时，可以先从这里了解。',
+  stabilityData: '资料库收录了站长提供的节点延迟截图。截图只代表某一个时段，但可以先看看测试时段与节点响应情况。',
+  supportData: '客服渠道、服务时间与退款说明写得比较清楚，适合在意售后、担心出了问题找不到人的新手。',
+  clientEasy: 'Windows、macOS、Android、iOS 都有专属客户端，iPhone 也不用借助第三方应用，登录即可连接。',
+  shortTerm: '有月付 ¥15 以内的档位或按天、按周付费的套餐，适合先花小钱试一试。',
+  lowBudget: '最低月付不超过 ¥20，预算有限时可以先从这里看起。',
+  general: '资料齐全，但没有进入以上类别的品牌。',
+};
+
+// 适合人群：取资料库“适合人群”字段的前 4 项（品牌说明）
+export function audienceOf(x) {
+  const parts = clean(x.audience || '').split(/[、，,；;]/).map((s) => s.trim()).filter(Boolean);
+  return parts.length ? parts.slice(0, 4).join('、') + (parts.length > 4 ? ' 等' : '') : '资料库未收录';
+}
+
 function tagsOf(p) {
   const tags = [];
   if (p.rank === 1) tags.push('editorPick');

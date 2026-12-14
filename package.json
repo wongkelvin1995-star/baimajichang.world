@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "import:providers": "node scripts/import-providers.mjs",
     "gen:seo": "node scripts/gen-seo-files.mjs",
+    "gen:readme": "node scripts/gen-readme.mjs",
     "prebuild": "node scripts/import-providers.mjs && node scripts/gen-seo-files.mjs",
     "build": "astro build",
     "preview": "astro preview",
