@@ -1,0 +1,59 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import { getProviders, monthlyPlans, yearlyPacks, yuan } from '../../lib/providers.mjs';
+
+const all = getProviders();
+const cheapPlans = monthlyPlans().filter((r) => r.monthly <= 20).sort((a, b) => a.monthly - b.monthly || b.gb - a.gb);
+const shortPlans = all.flatMap((p) => p.plans.short.map((pl) => ({ p, pl })));
+const packs = yearlyPacks().sort((a, b) => a.perMonth - b.perMonth).slice(0, 10);
+const brandsUnder20 = new Set(cheapPlans.map((r) => r.provider.slug)).size;
+---
+<ArticleLayout url="/topics/cheap/" disclosure="links"
+  lead="按资料库 2026-12-09 的价格，整理月付 20 元以内的套餐、按天按周的短期套餐与最便宜的年付小包。低价可以降低试错成本，但也常伴随流量少、条款不全、资料待核查等取舍，本文一并列出。"
+  related={[{ name: '新手套餐价格', url: '/pricing/' }, { name: '性价比机场对照', url: '/topics/value/' }, { name: '每月需要多少流量', url: '/articles/how-much-traffic/' }, { name: '永久免费节点风险', url: '/security/free-nodes/' }, { name: '机场月付还是年付', url: '/articles/monthly-vs-yearly/' }]}
+  sources={['价格来自资料库（2026-12-09 核对），以各品牌结算页为准；优惠码折扣未计入。', '“资料待核查”指资料库收录的 12 项新手关键资料不超过 6 项。']}>
+  <h2>什么样的机场算“便宜”</h2>
+  <p>本文把“便宜”限定为<strong>月付金额不超过 ¥20</strong>，这是本站自定的口径，不是行业标准。按这个口径，资料库中有 {brandsUnder20} 家品牌的 {cheapPlans.length} 档周期套餐符合。便宜的好处是试错成本低：即使不满意，损失也有限。</p>
+
+  <h2>月付 20 元以内的套餐</h2>
+  <div class="table-wrap"><table class="table mid-table">
+    <caption>按月付金额从低到高排列；“每 GB 成本”= 月付价 ÷ 每月流量</caption>
+    <thead><tr><th scope="col">品牌</th><th scope="col">套餐</th><th scope="col" class="num">月付</th><th scope="col" class="num">每月流量</th><th scope="col" class="num">每 GB 成本</th><th scope="col">需要留意</th></tr></thead>
+    <tbody>
+      {cheapPlans.map((r) => (
+        <tr>
+          <td><span class="brand-cell"><BrandLogo p={r.provider} size="sm" /><a href={r.provider.url}>{r.provider.shortName}</a></span></td>
+          <td>{r.plan.name}</td><td class="num">{yuan(r.monthly)}</td><td class="num">{r.gb} GB</td><td class="num">¥{r.perGb.toFixed(3)}</td>
+          <td class="small">{[r.provider.tags.includes('pending') ? '资料待核查' : null, r.plan.deviceLimit ? `限 ${r.plan.deviceLimit} 台设备` : null, /不参加优惠/.test(r.plan.raw) ? '不参加优惠活动' : null, r.provider.support.refundClass === 'no' ? '资料写明不退款' : null, ['undisclosed', null].includes(r.provider.support.refundClass) ? '退款条款未公开' : null].filter(Boolean).join('；') || '—'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+
+  {shortPlans.length > 0 && (
+    <>
+      <h2>按天、按周的短期套餐</h2>
+      <p>资料库中只有 {[...new Set(shortPlans.map((x) => x.p.shortName))].join('、')} 提供短期套餐：{shortPlans.map((x, i) => <>{i > 0 && '、'}“{x.pl.name}” {x.pl.raw}</>)}。资料没有写明这些套餐的流量额度，购买前请先在官网确认。短期套餐适合“只想先试试能不能连上”的读者。</p>
+    </>
+  )}
+
+  <h2>最便宜的年付小包</h2>
+  <p>年付小包一次付全年，折算到每月往往不到 ¥10，但每月流量较少（多为 30–80 GB），而且需要一次预付 12 个月。下表列出折月价最低的 10 档：</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">品牌</th><th scope="col">套餐</th><th scope="col" class="num">年付</th><th scope="col" class="num">折月</th><th scope="col" class="num">每月流量</th></tr></thead>
+    <tbody>{packs.map((r) => <tr><td><a href={r.provider.url}>{r.provider.shortName}</a></td><td>{r.plan.name}</td><td class="num">{yuan(r.yearly)}</td><td class="num">{yuan(r.perMonth)}</td><td class="num">{r.gb} GB</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>低价套餐常见的五个取舍</h2>
+  <ol>
+    <li><strong>流量少</strong>：¥15 的月付小包只有 50–60 GB，经常看视频的人可能不够用；</li>
+    <li><strong>不参加优惠</strong>：资料库中多个体验小包写明“不参加优惠活动”；</li>
+    <li><strong>设备数限制</strong>：个别低价档位限制同时在线设备数；</li>
+    <li><strong>条款不全</strong>：资料待核查的品牌，退款、客服等资料往往缺失；</li>
+    <li><strong>年付小包要预付全年</strong>：折月价低，但运营风险集中在一次付款上。</li>
+  </ol>
+
+  <h2>怎样用低价套餐“试水”</h2>
+  <p>如果你是第一次接触机场，低价月付是不错的起点：先花十几二十元，在自己常用的时段用几天，确认客户端能装、节点能连、速度够用，再决定要不要换更大的档位或更长的周期。比单纯比价更重要的，是比较<a href="/topics/value/">每 GB 成本</a>和条款。如果预算极其有限，也请不要因此转向来源不明的免费节点，原因见<a href="/security/free-nodes/">永久免费节点风险</a>。</p>
+</ArticleLayout>

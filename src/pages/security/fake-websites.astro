@@ -1,0 +1,58 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getProviders, clean } from '../../lib/providers.mjs';
+
+const all = getProviders();
+const GENERIC = /^只通过官网注册购买，价格与优惠以结算页为准$/;
+const warnings = all
+  .map((p) => ({ p, items: p.support.antiFraud.filter((t) => !GENERIC.test(t)).map((t) => t.replace(/^只通过官网注册购买，/, '')) }))
+  .filter((x) => x.items.length);
+const subHidden = all.filter((p) => p.client.subscriptionHidden).length;
+---
+<ArticleLayout url="/security/fake-websites/"
+  lead="机场品牌经常被仿冒：相似的域名、同名但无关的公司、冒充客服的社交账号、低得离谱的“优惠码”。本文整理识别假机场官网的方法，并列出资料库中各品牌自己发布的防骗提醒。"
+  related={[{ name: '机场跑路风险', url: '/security/provider-risk/' }, { name: '永久免费节点风险', url: '/security/free-nodes/' }, { name: '订阅链接是什么', url: '/articles/subscription-link/' }, { name: '机场优惠码怎么用', url: '/articles/coupon-rules/' }, { name: '全部机场品牌', url: '/providers/' }]}
+  sources={['品牌防骗提醒来自资料库（2026-12-09 核对）的“客服与防骗”字段原文，属于品牌方或资料提供方的说法；本站未逐一核实所提及的域名与账号。']}>
+  <h2>仿冒通常长什么样</h2>
+  <p>仿冒网站的目的一般有三种：骗取付款、骗取账号密码、诱导下载被篡改的客户端。常见手法包括：</p>
+  <ul>
+    <li><strong>相似域名</strong>：只差一个字母、换了后缀，或者在品牌名前后加了几个字符；</li>
+    <li><strong>同名不同家</strong>：借用知名品牌的名字，或者与毫不相干的公司、应用同名；</li>
+    <li><strong>冒充客服</strong>：在社交平台上自称“官方客服”，引导你私下转账或提供账号密码；</li>
+    <li><strong>夸张优惠</strong>：“1 折码”“¥9.9 包年”“全场免费”，利用贪便宜的心理；</li>
+    <li><strong>出售订阅与客户端</strong>：在网盘、二手平台出售所谓的订阅链接或“破解版客户端”。</li>
+  </ul>
+
+  <h2>识别假官网的六个检查点</h2>
+  <ol>
+    <li><strong>入口是否来自品牌公布的渠道。</strong>从品牌公告、用户中心或你最初注册时的地址进入，不要从搜索结果里随手点一个“官网”。</li>
+    <li><strong>地址是否逐字一致。</strong>把地址栏的域名和你收藏的地址逐个字母对比。</li>
+    <li><strong>价格是否离谱。</strong>资料库中各品牌入门档月付在 ¥12–¥30 之间，明显低于这个区间的“特价”需要格外小心。</li>
+    <li><strong>付款是否在官网结算页完成。</strong>正规流程在用户中心下单、在结算页付款；要求你向个人账号转账的，基本可以判定有问题。</li>
+    <li><strong>客服是否主动私聊。</strong>资料库中有品牌明确说明“客服不会私下索要账号凭证”。</li>
+    <li><strong>客户端从哪里下载。</strong>资料库中各品牌都写明客户端仅限官网下载，网盘分发、网上出售的客户端均非官方渠道。</li>
+  </ol>
+
+  <h2>资料库中的品牌防骗提醒</h2>
+  <p>下列提醒是品牌方或资料提供方自己写在资料里的，原样整理如下（共 {warnings.length} 家品牌）。它们说明仿冒和混淆确实存在，也提醒我们：<strong>同名不等于同一家</strong>。</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">品牌</th><th scope="col">资料中的防骗提醒（原文整理）</th></tr></thead>
+    <tbody>{warnings.map(({ p, items }) => <tr><td class="nowrap"><a href={p.url}>{p.shortName}</a></td><td class="small">{items.map((t) => clean(t)).join('；')}</td></tr>)}</tbody>
+  </table></div>
+  <p class="small muted">提醒中提到的域名与账号仅作为文字记录，本站不提供链接。</p>
+
+  <h2>订阅链接与客户端的安全</h2>
+  <p>资料库中有 {subHidden} 家品牌写明订阅链接不在用户中心直接显示，需要联系客服获取。这意味着：任何在网上“出售”这些品牌订阅链接的人，都不是官方渠道。订阅链接相当于使用你套餐流量的凭证，被别人拿到后可能导致流量被盗用、节点拥挤。处理方法见<a href="/articles/subscription-link/">订阅链接是什么</a>。</p>
+
+  <h2>如果已经被骗了</h2>
+  <ul>
+    <li>立即停止付款，保存聊天记录、付款凭证、网址截图；</li>
+    <li>修改相关账号的密码，尤其是在仿冒网站上输入过的密码；</li>
+    <li>如果下载过来路不明的客户端，卸载后用安全软件检查设备；</li>
+    <li>通过支付平台申诉或向有关部门反映；</li>
+    <li>如果仿冒的是某个真实品牌，可以通过该品牌的官方客服告知对方。</li>
+  </ul>
+
+  <h2>关于本站自身</h2>
+  <p>白马机场是编辑博客，不销售任何网络服务，也不使用“白马机场”名义提供节点。如果你看到以本站名义售卖套餐、收取费用的网站或账号，请不要付款，它们与本站无关。本站的推广链接都会标注“推广链接”，并在<a href="/disclosure/">商业关系披露</a>中说明。</p>
+</ArticleLayout>

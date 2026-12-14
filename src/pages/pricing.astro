@@ -1,0 +1,109 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { getProviders, monthlyPlans, yearlyPacks, dataPacks, BUCKETS, yuan } from '../lib/providers.mjs';
+
+const all = getProviders();
+const mp = monthlyPlans().sort((a, b) => a.monthly - b.monthly || b.gb - a.gb);
+const yp = yearlyPacks();
+const dp = dataPacks();
+const byBucket = BUCKETS.map((b) => ({ ...b, rows: mp.filter((r) => b.test(r.monthly)) }));
+const brandBucket = BUCKETS.map((b) => ({ ...b, brands: all.filter((p) => p.pricing.bucket === b.id) }));
+const has = (k) => all.filter((p) => p.plans.cycle.some((pl) => pl.prices[k] != null)).length;
+---
+<ArticleLayout url="/pricing/" disclosure="links"
+  lead="新手套餐筛选中心：把资料库 34 家品牌的周期套餐按每月 10 元以内、10–20 元、20–50 元、50 元以上四个预算范围整理，并解释月付、年付、年付小包与流量包的区别。预算范围只是筛选口径，不表示每个区间都有合适的品牌。"
+  related={[{ name: '便宜机场整理', url: '/topics/cheap/' }, { name: '性价比机场对照', url: '/topics/value/' }, { name: '机场月付还是年付', url: '/articles/monthly-vs-yearly/' }, { name: '机场优惠码怎么用', url: '/articles/coupon-rules/' }, { name: '怎样看懂机场套餐页', url: '/articles/read-plan-page/' }]}
+  sources={['价格来自资料库（2026-12-09 核对），未计入优惠码；套餐与价格以各品牌结算页为准。', '“周期套餐”包含资料库中列有月付价格的全部档位，限时开放套餐另行标注。']}>
+  <h2>先看全局：资料库里的付款形态</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">付款形态</th><th scope="col" class="num">提供的品牌数</th><th scope="col">说明</th></tr></thead>
+    <tbody>
+      <tr><td>月付</td><td class="num">{has('monthly')}</td><td class="small">最灵活，适合第一次购买</td></tr>
+      <tr><td>季付</td><td class="num">{has('quarterly')}</td><td class="small">多数比连续月付略便宜（约 9 折到 95 折），也有品牌季付不打折</td></tr>
+      <tr><td>半年付</td><td class="num">{has('halfYear')}</td><td class="small">部分品牌没有半年付</td></tr>
+      <tr><td>年付</td><td class="num">{has('yearly')}</td><td class="small">折月价更低，需要预付 12 个月</td></tr>
+      <tr><td>两年付 / 三年付</td><td class="num">{all.filter((p) => p.pricing.hasMultiYear).length}（列出价格）</td><td class="small">另有品牌只写了“两年付 7 折”等折扣说明</td></tr>
+      <tr><td>年付小包</td><td class="num">{new Set(yp.map((r) => r.provider.slug)).size}</td><td class="small">一次付全年，每月流量较少</td></tr>
+      <tr><td>不限时 / 一次性流量包</td><td class="num">{new Set(dp.map((r) => r.provider.slug)).size}</td><td class="small">流量不过期或有效期较长</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>按预算筛选品牌（以最低月付计）</h2>
+  <div class="grid grid-2">
+    {brandBucket.map((b) => (
+      <div class="card">
+        <h3 style="margin-top:0">{b.name}<span class="muted small">（{b.brands.length} 家）</span></h3>
+        {b.brands.length
+          ? <p class="small">{b.brands.map((p, i) => <>{i > 0 && '、'}<a href={p.url}>{p.shortName}</a> {yuan(p.pricing.minMonthly.amount)}</>)}</p>
+          : <p class="small muted">资料库中没有最低月付落在这一区间的品牌。{b.id === 'lt10' && '想把月均成本控制在 10 元以内，只能考虑年付小包（见下文），但需要预付全年。'}{b.id === 'gt50' && '所有品牌都有 50 元以内的入门档；50 元以上是各品牌的大流量档位，见下方套餐表。'}</p>}
+      </div>
+    ))}
+  </div>
+
+  <h2>按预算查看全部周期套餐</h2>
+  <div class="filters" id="pr-filters" aria-label="筛选套餐">
+    <label>预算 <select id="p-budget"><option value="">全部</option>{BUCKETS.map((b) => <option value={b.id}>{b.name}</option>)}</select></label>
+    <label>每月流量至少 <select id="p-gb"><option value="0">不限</option><option value="100">100 GB</option><option value="200">200 GB</option><option value="500">500 GB</option><option value="1000">1000 GB</option></select></label>
+    <label>付款周期 <select id="p-cycle"><option value="">不限</option><option value="yearly">有年付</option><option value="quarterly">有季付</option></select></label>
+    <output id="p-count" aria-live="polite"></output>
+  </div>
+  {byBucket.map((b) => (
+    <section class="pr-bucket" data-bucket={b.id}>
+      <h3>{b.name}<span class="muted small">（{b.rows.length} 档）</span></h3>
+      {b.rows.length === 0 ? <p class="small muted">资料库中没有月付价格落在这一区间的周期套餐。</p> : (
+        <div class="table-wrap"><table class="table mid-table">
+          <thead><tr><th scope="col">品牌</th><th scope="col">套餐</th><th scope="col" class="num">月付</th><th scope="col" class="num">每月流量</th><th scope="col" class="num">每 GB</th><th scope="col" class="num">年付</th><th scope="col" class="num">年付折月价</th></tr></thead>
+          <tbody>
+            {b.rows.map((r) => (
+              <tr data-gb={r.gb} data-yearly={r.plan.prices.yearly != null ? 1 : 0} data-quarterly={r.plan.prices.quarterly != null ? 1 : 0}>
+                <td class="nowrap"><a href={r.provider.url}>{r.provider.shortName}</a></td>
+                <td>{r.plan.name}{r.plan.limitedOpen && <span class="tag tag-warn">限时开放</span>}{r.plan.deviceLimit && <span class="tag tag-muted">限 {r.plan.deviceLimit} 台</span>}</td>
+                <td class="num">{yuan(r.monthly)}</td><td class="num">{r.gb} GB</td><td class="num">¥{r.perGb.toFixed(3)}</td>
+                <td class="num">{r.plan.prices.yearly != null ? yuan(r.plan.prices.yearly) : '—'}</td><td class="num">{r.yearlyPerMonth != null ? yuan(r.yearlyPerMonth) : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      )}
+    </section>
+  ))}
+  <p class="small muted">筛选需要浏览器启用 JavaScript；未启用时全部套餐按预算分组完整显示。筛选不会生成新的网址。</p>
+
+  <h2>月付、年付与流量包怎么选</h2>
+  <dl class="kv">
+    <dt>第一次买</dt><dd>选月付或最短周期，先确认体验，见<a href="/articles/monthly-vs-yearly/">月付还是年付</a>。</dd>
+    <dt>已经确定要长期用</dt><dd>比较年付折月价，但不要一次买超过一年。</dd>
+    <dt>用量很少且不规律</dt><dd>考虑不限时流量包，见<a href="/articles/data-pack/">不限时流量包是什么</a>。</dd>
+    <dt>预算极低</dt><dd>年付小包折月价最低，但每月流量少、需预付全年，见<a href="/topics/cheap/">便宜机场整理</a>。</dd>
+  </dl>
+
+  <h2>优惠码与实付金额</h2>
+  <p>资料库为每家品牌提供了一个优惠码，常见限制包括“新用户专享”“首单专享”“不适用于年付小包或流量包”。本页价格均未计入优惠码，实付金额以结算页为准，见<a href="/articles/coupon-rules/">机场优惠码怎么用</a>。不要因为某家折扣更大就认定它最适合新手。</p>
+
+  <script is:inline>
+    (() => {
+      const box = document.getElementById('pr-filters');
+      if (!box) return;
+      box.classList.add('is-ready');
+      const $ = (id) => document.getElementById(id);
+      const sections = Array.from(document.querySelectorAll('.pr-bucket'));
+      const apply = () => {
+        const b = $('p-budget').value, gb = +$('p-gb').value, c = $('p-cycle').value;
+        let shown = 0, total = 0;
+        sections.forEach((s) => {
+          const okB = !b || s.dataset.bucket === b;
+          let any = 0;
+          s.querySelectorAll('tbody tr').forEach((r) => {
+            total++;
+            const ok = okB && +r.dataset.gb >= gb && (!c || r.dataset[c] === '1');
+            r.hidden = !ok; if (ok) { any++; shown++; }
+          });
+          s.hidden = !okB || (s.querySelector('tbody') && !any);
+        });
+        $('p-count').textContent = `显示 ${shown} / ${total} 档`;
+      };
+      ['p-budget', 'p-gb', 'p-cycle'].forEach((id) => $(id).addEventListener('change', apply));
+      apply();
+    })();
+  </script>
+</ArticleLayout>

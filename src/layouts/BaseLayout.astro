@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, page, abs, schemaFor } from '../lib/site.mjs';
+
+interface Props { url: string; extraSchema?: object[]; noindex?: boolean; ogType?: string }
+const { url, extraSchema = [], noindex = false, ogType } = Astro.props;
+const p = url === '/404/' ? null : page(url);
+const title = p ? p.title : '页面不存在 - 白马机场';
+const description = p ? p.description : '你访问的页面不存在或已移动。';
+const canonical = p ? abs(url) : null;
+const schema = p ? schemaFor(url, extraSchema) : null;
+const type = ogType || (p && ['article', 'blog', 'provider'].includes(p.type) ? 'article' : 'website');
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <meta name="author" content="凯文（Kelvin）" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={abs('/og-default.png')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="白马机场：2026 新手机场推荐与科学上网入门指南" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {p && type === 'article' && <meta property="article:published_time" content={p.published} />}
+    {p && type === 'article' && <meta property="article:modified_time" content={p.updated} />}
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <Header current={url} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

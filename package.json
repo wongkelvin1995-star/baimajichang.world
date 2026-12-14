@@ -1,0 +1,34 @@
+{
+  "name": "baimajichang-world",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "白马机场 baimajichang.world — 面向零基础用户的新手机场选购研究与网络知识门户（Astro 静态站点）",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "import:providers": "node scripts/import-providers.mjs",
+    "gen:seo": "node scripts/gen-seo-files.mjs",
+    "prebuild": "node scripts/import-providers.mjs && node scripts/gen-seo-files.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "audit:seo": "node scripts/audit-seo.mjs",
+    "audit:content": "node scripts/audit-content.mjs",
+    "audit:keywords": "node scripts/audit-keywords.mjs",
+    "audit:providers": "node scripts/audit-providers.mjs",
+    "audit:links": "node scripts/audit-links.mjs",
+    "audit": "node scripts/audit-all.mjs",
+    "test:mobile": "node scripts/test-mobile.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "node-html-parser": "^9.0.20",
+    "puppeteer-core": "^26.1.0",
+    "typescript": "^7.0.2"
+  }
+}

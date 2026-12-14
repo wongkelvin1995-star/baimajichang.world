@@ -1,0 +1,8 @@
+---
+// 商业关系披露块。type=ranking 用于推荐、排行、对比类内容；type=links 用于只含推广链接的页面。
+interface Props { type?: 'ranking' | 'links' }
+const { type = 'links' } = Astro.props;
+---
+<div class="note note-disclosure" role="note">
+  <p><strong>披露：</strong>本页包含推广链接。你通过这些链接注册或购买时，本站可能获得佣金；佣金不改变页面上的价格资料，也不影响价格维度的计算。{type === 'ranking' && <>本页的<strong>编辑推荐顺序由站长提供</strong>（与品牌资料库一同提供），含推广关系，<strong>不是测试排名</strong>，也不代表本站对服务质量的保证。</>} <a href="/disclosure/">查看完整披露说明</a></p>
+</div>

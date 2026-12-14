@@ -1,0 +1,50 @@
+---
+import HorseMark from './HorseMark.astro';
+import { SITE } from '../lib/site.mjs';
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <p style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><HorseMark size={32} /><strong><a href="/">白马机场</a></strong><span class="muted small">{SITE.nameEn}</span></p>
+        <p class="small">面向零基础读者的机场选购研究与网络知识博客，由凯文编辑。首页提供 2026 年度<a href="/">新手机场推荐</a>，全站整理公开资料与站长提供的资料，不直接提供任何网络服务。</p>
+        <p class="small">本站品牌链接含推广参数，读者通过链接注册或购买时，本站可能获得佣金。详见<a href="/disclosure/">商业关系披露</a>。</p>
+      </div>
+      <div>
+        <h2>新手入门</h2>
+        <ul>
+          <li><a href="/beginner/">新手选购指南</a></li>
+          <li><a href="/knowledge/">知识学院</a></li>
+          <li><a href="/knowledge/airport/">什么是机场</a></li>
+          <li><a href="/faq/">常见问题</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>资料与风险</h2>
+        <ul>
+          <li><a href="/providers/">品牌资料库</a></li>
+          <li><a href="/pricing/">套餐筛选中心</a></li>
+          <li><a href="/security/provider-risk/">跑路风险</a></li>
+          <li><a href="/security/fake-websites/">识别假官网</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>关于本站</h2>
+        <ul>
+          <li><a href="/about/">关于白马机场</a></li>
+          <li><a href="/author/kelvin/">作者凯文</a></li>
+          <li><a href="/editorial-policy/">编辑政策</a></li>
+          <li><a href="/methodology/">筛选标准</a></li>
+          <li><a href="/sources/">资料来源</a></li>
+          <li><a href="/contact/">联系我们</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/changelog/">更新日志</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <p>白马机场是独立编辑的中文博客，不是任何同名或其他代理服务商的官方网站。网络服务的使用请遵守所在地法律法规及服务条款；本站内容仅供了解与参考，不构成任何保证。</p>
+      <p>© {SITE.year} {SITE.name} · 品牌资料核对日期 {SITE.dataDate} · 本站未对任何品牌进行独立测试。</p>
+    </div>
+  </div>
+</footer>

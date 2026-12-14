@@ -1,0 +1,36 @@
+---
+interface Props { links?: { name: string; url: string }[] }
+const { links = [] } = Astro.props;
+const path = [
+  { name: '① 什么是机场', url: '/knowledge/airport/' },
+  { name: '② 新手套餐价格', url: '/pricing/' },
+  { name: '③ 客户端知识', url: '/clients/' },
+  { name: '④ 稳定节点知识', url: '/topics/stable/' },
+  { name: '⑤ 机场跑路风险', url: '/security/provider-risk/' },
+];
+---
+<div class="side-sticky">
+  <section class="side-box" aria-labelledby="side-author">
+    <h2 id="side-author">关于作者</h2>
+    <div class="side-author">
+      <img src="/images/author/kelvin-avatar.webp" alt="作者凯文（Kelvin）的头像" width="56" height="56" loading="lazy" decoding="async" />
+      <p class="small" style="margin:0">凯文（Kelvin），机场网络编辑爱好者。在这里整理和分享机场与网络加速知识，力求内容真实、来源清楚。<a href="/author/kelvin/" rel="author">作者页</a></p>
+    </div>
+  </section>
+  {links.length > 0 && (
+    <section class="side-box" aria-labelledby="side-related">
+      <h2 id="side-related">相关阅读</h2>
+      <ul>{links.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+    </section>
+  )}
+  <section class="side-box" aria-labelledby="side-path">
+    <h2 id="side-path">零基础阅读路径</h2>
+    <ul>{path.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+    <p class="small" style="margin:8px 0 0">完整路径见<a href="/knowledge/">新手知识学院</a>。</p>
+  </section>
+  <section class="side-box" aria-labelledby="side-note">
+    <h2 id="side-note">阅读提醒</h2>
+    <p class="small">本站资料核对日期为 2026-12-09，套餐与优惠以各品牌结算页为准。本站没有对任何品牌做过独立测试，测速资料均来自站长或品牌方。</p>
+    <p class="small" style="margin:0">请遵守所在地法律法规与服务条款。</p>
+  </section>
+</div>

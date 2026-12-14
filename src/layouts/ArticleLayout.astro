@@ -1,0 +1,68 @@
+---
+// 文章 / 专题 / 政策页通用布局。可被 .astro 页面直接使用（传 url），也可作为 .md 页面的 layout（frontmatter 中写 url）。
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sidebar from '../components/Sidebar.astro';
+import AuthorCard from '../components/AuthorCard.astro';
+import Disclosure from '../components/Disclosure.astro';
+import { page, SITE } from '../lib/site.mjs';
+
+interface Props {
+  url?: string;
+  frontmatter?: Record<string, any>;
+  lead?: string;
+  related?: { name: string; url: string }[];
+  disclosure?: false | 'links' | 'ranking';
+  sources?: string[];
+  extraSchema?: object[];
+  showAuthor?: boolean;
+}
+const fm = Astro.props.frontmatter || {};
+const url: string = Astro.props.url || fm.url;
+const p = page(url);
+const lead = Astro.props.lead ?? fm.lead;
+const related = Astro.props.related ?? fm.related ?? [];
+const disclosure = Astro.props.disclosure ?? fm.disclosure ?? false;
+const sources: string[] = Astro.props.sources ?? fm.sources ?? [];
+const showAuthor = Astro.props.showAuthor ?? fm.showAuthor ?? true;
+const isPolicy = p.type === 'policy';
+---
+<BaseLayout url={url} extraSchema={Astro.props.extraSchema || []}>
+  <div class="container">
+    <Breadcrumbs url={url} />
+    <div class="layout">
+      <article class="main-col">
+        <header class="article-head">
+          <h1>{p.h1}</h1>
+          <div class="byline">
+            <span><img src="/images/author/kelvin-avatar.webp" alt="" width="24" height="24" />作者：<a href={SITE.author.path} rel="author">凯文</a></span>
+            <span>发布：<time datetime={p.published}>{p.published}</time></span>
+            <span>更新：<time datetime={p.updated}>{p.updated}</time></span>
+            {!isPolicy && <span>品牌资料日期：{SITE.dataDate}</span>}
+          </div>
+        </header>
+        {disclosure && <Disclosure type={disclosure} />}
+        {lead && <p class="lead">{lead}</p>}
+        <div class="prose">
+          <slot />
+        </div>
+        {sources.length > 0 && (
+          <section class="note small" aria-labelledby="src-h">
+            <h2 id="src-h" style="font-size:16px;margin:0 0 6px">资料来源与说明</h2>
+            <ul style="margin:0">{sources.map((s) => <li set:html={s} />)}</ul>
+          </section>
+        )}
+        {related.length > 0 && (
+          <nav class="related" aria-label="延伸阅读">
+            <h2 style="font-size:18px;margin-top:0">延伸阅读</h2>
+            <ul>{related.map((r) => <li><a href={r.url}>{r.name}</a></li>)}</ul>
+          </nav>
+        )}
+        {showAuthor && <AuthorCard />}
+      </article>
+      <aside class="side-col" aria-label="侧栏">
+        <Sidebar links={related.slice(0, 6)} />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

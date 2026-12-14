@@ -1,0 +1,73 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getProviders } from '../../lib/providers.mjs';
+
+const all = getProviders();
+const PF = ['Windows', 'macOS', 'Android', 'iOS', 'Linux', '路由器'];
+const count = (pf) => all.filter((p) => p.client.platforms.includes(pf)).length;
+const nextin = all.filter((p) => p.client.viaNextin);
+const noSys = all.filter((p) => !p.client.systems);
+const hidden = all.filter((p) => p.client.subscriptionHidden);
+const afterBuy = all.filter((p) => p.client.subscription && /购买套餐后联系客服/.test(p.client.subscription));
+const limited = all.filter((p) => p.client.deviceLimited);
+---
+<ArticleLayout url="/clients/"
+  lead="客户端是连接节点的软件。资料库中的 34 家品牌都提供专属客户端，也都写明支持导入 Clash 等第三方客户端，但获取订阅的条件各不相同。本文帮你判断哪种方式更容易上手。"
+  related={[{ name: 'Clash节点知识', url: '/clients/clash/' }, { name: 'Shadowrocket 须知', url: '/clients/shadowrocket/' }, { name: '专属客户端和第三方客户端怎么选', url: '/articles/official-vs-third-party-client/' }, { name: '订阅链接是什么', url: '/articles/subscription-link/' }, { name: '全部机场品牌', url: '/providers/' }]}
+  sources={['各品牌支持系统、订阅获取条件来自资料库（2026-12-09 核对）原文；本站没有逐一安装测试各品牌客户端。']}>
+  <h2>两种连接方式</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>专属客户端（品牌官方客户端）</h3>
+      <p class="small">由品牌自己发布，下载后用账号登录即可连接，节点列表与分流规则一般已经内置。资料库中的 34 家品牌都写明“官方客户端，账号登录即可连接”。</p>
+      <p class="small"><strong>适合：</strong>第一次使用、不想研究配置的读者。</p>
+    </div>
+    <div class="card">
+      <h3>第三方客户端</h3>
+      <p class="small">例如 Clash 系列、Shadowrocket、sing-box 等，需要导入订阅链接。优点是功能多、规则可自定义，同一个软件可以管理多个订阅。</p>
+      <p class="small"><strong>适合：</strong>已经熟悉基本概念、需要自定义分流的读者。</p>
+    </div>
+  </div>
+  <p>新手的建议很简单：<strong>先用专属客户端，熟悉以后再考虑第三方客户端</strong>。两者的详细对比见<a href="/articles/official-vs-third-party-client/">专属客户端和第三方客户端怎么选</a>。</p>
+
+  <h2>资料库中各平台的覆盖情况</h2>
+  <div class="table-wrap"><table class="table">
+    <caption>“支持系统”字段中出现该平台的品牌数（共 34 家；其中 {noSys.length} 家资料未列出支持系统）</caption>
+    <thead><tr>{PF.map((p) => <th scope="col" class="num">{p}</th>)}</tr></thead>
+    <tbody><tr>{PF.map((p) => <td class="num">{count(p)}</td>)}</tr></tbody>
+  </table></div>
+  <ul>
+    <li><strong>iOS 需要借助 Nextin：</strong>{nextin.length} 家品牌（{nextin.map((p, i) => <>{i > 0 && '、'}<a href={p.url}>{p.shortName}</a></>)}）写明 iOS 通过第三方应用 Nextin 登录，比其他平台多一个步骤。</li>
+    <li><strong>资料未列出支持系统：</strong>{noSys.map((p, i) => <>{i > 0 && '、'}<a href={p.url}>{p.shortName}</a></>)}，购买前请先向客服确认。</li>
+    <li><strong>按套餐限制设备数：</strong>{limited.length ? limited.map((p, i) => <>{i > 0 && '、'}<a href={p.url}>{p.shortName}</a>（{p.client.devices}）</>) : '无'}。其余品牌的周期套餐写明不限同时在线设备数，但所有设备共用同一份流量。</li>
+  </ul>
+
+  <h2>第三方客户端的订阅获取条件</h2>
+  <p>资料库 34 家品牌都写明“可导入 Clash：支持”，但拿到订阅链接的方式分两类：</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">获取方式</th><th scope="col" class="num">品牌数</th><th scope="col">含义</th></tr></thead>
+    <tbody>
+      <tr><td>订阅链接不在用户中心直接显示，需联系客服获取</td><td class="num">{hidden.length}</td><td class="small">登录用户中心看不到订阅地址，需要提交工单或在线咨询</td></tr>
+      <tr><td>购买套餐后联系客服，即可开通第三方客户端使用</td><td class="num">{afterBuy.length}</td><td class="small">购买后由客服开通，开通前只能使用专属客户端</td></tr>
+    </tbody>
+  </table></div>
+  <p>两种方式本质相同：<strong>第三方客户端都需要先联系客服</strong>。如果你一开始就打算用 Clash，可以在购买前问清楚开通流程与等待时间。</p>
+
+  <h2>下载与安装的安全提醒</h2>
+  <ul>
+    <li>资料库中各品牌都写明客户端<strong>仅限官网下载</strong>，网盘分发或网上出售的客户端、订阅链接均非官方渠道；</li>
+    <li>第三方客户端从项目的官方发布页或正规应用商店获取，警惕“破解版”“绿色版”；</li>
+    <li>安装时留意系统的安全提示，不要为了安装而关闭系统的安全防护；</li>
+    <li>订阅链接不要外传，泄露后及时重置，见<a href="/articles/subscription-link/">订阅链接是什么</a>。</li>
+  </ul>
+
+  <h2>不同设备的小提示</h2>
+  <dl class="kv">
+    <dt>Windows</dt><dd>常见为安装包；个别品牌注明需要 Windows 10 及以上。</dd>
+    <dt>macOS</dt><dd>注意区分 Intel 与 Apple 芯片版本；个别品牌注明需要 macOS 10.15 及以上。</dd>
+    <dt>Android</dt><dd>安装包来自官网时，系统可能提示“未知来源”，请确认下载地址无误。</dd>
+    <dt>iOS</dt><dd>应用获取方式与 Apple ID 地区有关，见<a href="/clients/shadowrocket/">Shadowrocket（小火箭）须知</a>。</dd>
+    <dt>路由器 / 电视</dt><dd>资料中列出路由器支持的品牌较少，电视盒子等设备需先咨询客服。</dd>
+  </dl>
+  <p>想了解 Clash 订阅、配置与分流规则，继续阅读<a href="/clients/clash/">Clash节点知识</a>。</p>
+</ArticleLayout>

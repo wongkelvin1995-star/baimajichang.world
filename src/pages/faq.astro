@@ -1,0 +1,45 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { FAQ_GROUPS, FAQS } from '../data/faq.mjs';
+import { abs } from '../lib/site.mjs';
+
+const linkName = (u) => ({
+  '/knowledge/airport/': '什么是机场', '/beginner/': '新手选购指南', '/about/': '关于本站', '/security/fake-websites/': '假机场官网识别',
+  '/sources/': '资料来源', '/methodology/': '筛选标准', '/knowledge/internet/': '科学上网知识', '/articles/first-purchase-checklist/': '购买前准备清单',
+  '/knowledge/magic/': '魔法梯子百科', '/knowledge/nodes/': '什么是节点', '/articles/glossary/': '术语速查表', '/knowledge/traffic/': '机场流量怎么算',
+  '/knowledge/iplc/': 'IPLC 专线', '/articles/latency-loss-bandwidth/': '延迟、丢包与带宽', '/articles/monthly-vs-yearly/': '月付还是年付',
+  '/pricing/': '新手套餐价格', '/topics/value/': '性价比对照', '/articles/how-much-traffic/': '流量估算', '/articles/data-pack/': '不限时流量包',
+  '/articles/coupon-rules/': '优惠码说明', '/topics/cheap/': '便宜机场整理', '/articles/official-vs-third-party-client/': '客户端怎么选',
+  '/clients/clash/': 'Clash节点知识', '/clients/shadowrocket/': 'Shadowrocket 须知', '/articles/subscription-link/': '订阅链接是什么',
+  '/clients/': '客户端知识', '/topics/stable/': '稳定节点知识', '/articles/evening-peak/': '晚高峰为什么变慢', '/articles/read-speed-test/': '读懂测速图',
+  '/security/free-nodes/': '永久免费节点风险', '/security/provider-risk/': '机场跑路风险', '/articles/refund-evidence/': '退款证据清单',
+  '/articles/airport-vs-vpn/': '机场和 VPN 的区别', '/contact/': '联系我们',
+}[u] || '相关专题');
+
+const faqSchema = {
+  '@type': 'FAQPage',
+  '@id': `${abs('/faq/')}#faq`,
+  mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<ArticleLayout url="/faq/" extraSchema={[faqSchema]}
+  lead={`这里整理了 ${FAQS.length} 个机场新手最常问的问题，分为 ${FAQ_GROUPS.length} 组。每个回答都尽量简短，并指向更详细的专题。点击问题即可展开回答（未启用 JavaScript 时同样可用）。`}
+  related={[{ name: '新手选购指南', url: '/beginner/' }, { name: '白马新手知识学院', url: '/knowledge/' }, { name: '新手原创研究文章', url: '/articles/' }]}
+  sources={['涉及品牌的数字与条款来自资料库（2026-12-09 核对），以各品牌官网为准。', '本页不收录虚构的用户评价或提问者身份。']}>
+  <nav class="toc" aria-label="问题分组"><strong>问题分组</strong>
+    <ol>{FAQ_GROUPS.map((g) => <li><a href={`#${g.id}`}>{g.name}（{FAQS.filter((f) => f.g === g.id).length}）</a></li>)}</ol>
+  </nav>
+  {FAQ_GROUPS.map((g) => (
+    <section class="faq-list" aria-labelledby={g.id}>
+      <h2 id={g.id}>{g.name}</h2>
+      {FAQS.filter((f) => f.g === g.id).map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <div class="faq-a"><p style="margin:0 0 6px">{f.a}</p><p class="small" style="margin:0">延伸阅读：<a href={f.link}>{linkName(f.link)}</a></p></div>
+        </details>
+      ))}
+    </section>
+  ))}
+  <h2>没有找到你的问题？</h2>
+  <p>可以通过<a href="/contact/">联系我们</a>页面的邮箱告诉我们。本站不提供网络服务，无法处理任何品牌的账号、付款与退款问题，这类问题请直接联系对应品牌的官方客服。</p>
+</ArticleLayout>

@@ -1,0 +1,12 @@
+---
+import { crumbs } from '../lib/site.mjs';
+interface Props { url: string }
+const chain = crumbs(Astro.props.url);
+---
+<nav class="crumbs" aria-label="面包屑">
+  <ol>
+    {chain.map((c, i) => (
+      <li>{i < chain.length - 1 ? <a href={c.url}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+    ))}
+  </ol>
+</nav>

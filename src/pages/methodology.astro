@@ -1,0 +1,64 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { DIMENSIONS, PRICE_RULES } from '../lib/scoring.mjs';
+import { CATEGORIES, getProviders } from '../lib/providers.mjs';
+
+const all = getProviders();
+const ps = all.map((p) => p.evaluation.price.score);
+const dist = [...new Set(ps)].sort((a, b) => b - a).map((s) => ({ s, n: ps.filter((x) => x === s).length }));
+---
+<ArticleLayout url="/methodology/"
+  lead="白马新手友好度评价方法（White Horse Beginner Selection System）是本站的内部研究框架：100 分制，六个维度。本页公开每个维度的计算依据与证据要求，说明哪些维度目前只能“待评估”，以及编辑推荐顺序与评分如何分开管理。"
+  related={[{ name: '全部机场品牌', url: '/providers/' }, { name: '资料来源与核查说明', url: '/sources/' }, { name: '编辑政策', url: '/editorial-policy/' }, { name: '商业关系披露', url: '/disclosure/' }]}
+  sources={['评价框架为本站自定的研究方法，不是行业标准或第三方认证；评分阈值可能随资料积累而调整，调整会记入更新日志。', '评估日期 2026-12-12，依据资料库 2026-12-09 的价格资料。']}>
+  <h2>为什么要有一套公开的方法</h2>
+  <p>“新手机场推荐”最容易出现的问题，是结论没有依据、或者依据只有宣传语。公开方法有两个目的：一是让读者知道每个结论从哪里来；二是约束我们自己——<strong>没有证据的维度，不打分</strong>。</p>
+
+  <h2>六个维度与证据要求</h2>
+  <div class="table-wrap"><table class="table mid-table">
+    <thead><tr><th scope="col">维度</th><th scope="col" class="num">分值</th><th scope="col">评分所需证据</th><th scope="col">目前已有资料</th><th scope="col">当前状态</th></tr></thead>
+    <tbody>
+      {DIMENSIONS.map((d) => (
+        <tr><td class="nowrap">{d.name}</td><td class="num">{d.max}</td><td class="small">{d.evidence}</td><td class="small">{d.available}</td><td class="small">{d.assessable ? <span class="tag tag-ok">已评估</span> : <span class="tag tag-muted">待评估</span>}<br />{d.reason}</td></tr>
+      ))}
+    </tbody>
+  </table></div>
+
+  <h2>评分规则</h2>
+  <ol>
+    <li>每个维度的分数都必须能指向具体资料；</li>
+    <li>资料不足的维度显示“待评估”，<strong>不估分、不取平均、不参照同类品牌推算</strong>；</li>
+    <li>六个维度全部评估后才给出总分，否则一律显示“暂无总分”；</li>
+    <li>推广关系与佣金不影响任何维度的分数；</li>
+    <li>评分注明评估日期，依据的资料过期后同步标注；</li>
+    <li>评分不输出为“用户评分”类结构化数据，因为本站没有用户评分。</li>
+  </ol>
+
+  <h2>目前唯一可评估的维度：套餐价格与购买门槛（20 分）</h2>
+  <p>价格属于可以直接核对的公开资料，因此可以单独计算。规则如下：</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">分项</th><th scope="col" class="num">满分</th><th scope="col">计算规则</th></tr></thead>
+    <tbody>{PRICE_RULES.map((r) => <tr><td>{r.name}</td><td class="num">{r.max}</td><td class="small">{r.rule}</td></tr>)}</tbody>
+  </table></div>
+  <p>阈值是本站自定的研究口径。“常规入门档”指资料库中各品牌周期套餐的第一档常规套餐，不含体验小包与限时套餐；“每 GB 成本”= 月付价 ÷ 每月流量。各品牌的得分与计算过程列在对应档案页的“新手友好度评估”一节。</p>
+  <p class="small">当前 34 家品牌的价格维度得分分布：{dist.map((d, i) => <>{i > 0 && '；'}{d.s} 分 {d.n} 家</>)}。价格得分高只说明价格资料对新手友好，不代表服务更好。</p>
+
+  <h2>新手分类规则</h2>
+  <p>除了评分，本站还按公开规则给品牌分类。分类只描述“资料中有什么”，一家品牌可以属于多个类别：</p>
+  <ul>{CATEGORIES.map((c) => <li><strong>{c.name}</strong>：{c.rule}</li>)}</ul>
+
+  <h2>编辑推荐顺序与评分如何分开</h2>
+  <p>本站页面上的“编辑推荐顺序”由站长随品牌资料库一同提供，<strong>含推广关系，不是测试排名</strong>。我们把它和评分严格分开：</p>
+  <ul>
+    <li>推荐顺序只决定列表的默认排列，不改变任何分数或分类；</li>
+    <li>评分与分类按本页规则计算，不因推荐顺序加分或前置；</li>
+    <li>“新手编辑首选”是推荐顺序第 1 位的品牌，我们会写明它在资料中的优点与限制，不把它描述为独立测试的冠军；</li>
+    <li>资料不足（12 项新手关键资料中收录不超过 6 项）的品牌列为“资料待核查”，不进入首页推荐榜。</li>
+  </ul>
+
+  <h2>12 项新手关键资料</h2>
+  <p>“资料完整度”统计资料库是否收录以下 12 项：成立时间、节点地区与数量、各地区节点数、线路类型、协议、支持系统、客服渠道、客服时间、退款政策（公开）、试用说明、付款方式、测速或检测记录。它只统计“有没有”，不判断内容的好坏。</p>
+
+  <h2>待评估维度何时能评估</h2>
+  <p>当本站取得符合证据要求的资料（例如本站完成的上手记录、连续多日的稳定性记录、真实的客服响应记录）后，会更新对应维度，并在<a href="/changelog/">更新日志</a>中说明变更。在此之前，我们宁可留空，也不会用推测填充。</p>
+</ArticleLayout>

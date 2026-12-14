@@ -1,0 +1,36 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { ARTICLE_PLAN, abs } from '../../lib/site.mjs';
+
+const GROUPS = ['新手基础概念', '套餐价格与流量', '稳定节点与线路知识', '客户端与兼容性', '安全及防欺骗'];
+const published = ARTICLE_PLAN.filter((a) => a.status === 'published');
+const merged = ARTICLE_PLAN.filter((a) => a.status === 'merged');
+const planned = ARTICLE_PLAN.filter((a) => a.status === 'planned');
+const itemList = {
+  '@type': 'ItemList',
+  '@id': `${abs('/articles/')}#list`,
+  name: '白马机场新手原创研究文章',
+  numberOfItems: published.length,
+  itemListElement: published.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.h1, url: abs(`/articles/${a.slug}/`) })),
+};
+---
+<ArticleLayout url="/articles/" extraSchema={[itemList]}
+  lead={`新手原创研究计划共 30 个选题：${published.length} 篇已发布；${merged.length} 个选题与已有专题的搜索意图相同，已并入对应专题，不另建页面；${planned.length} 个选题列为第三阶段计划。`}
+  related={[{ name: '白马新手知识学院', url: '/knowledge/' }, { name: '机场新手常见问题', url: '/faq/' }, { name: '编辑政策', url: '/editorial-policy/' }]}
+  sources={['每篇文章注明发布日期、更新日期与资料来源；文中品牌数据来自资料库（2026-12-09 核对）。', '待写选题中，需要本站上手记录或长期观察的，会在取得真实资料后再撰写。']}>
+  {GROUPS.map((g) => {
+    const list = published.filter((a) => a.group === g);
+    const mg = merged.filter((a) => a.group === g);
+    const pl = planned.filter((a) => a.group === g);
+    return (
+      <section>
+        <h2>{g}</h2>
+        {list.length > 0 && <ul>{list.map((a) => <li><a href={`/articles/${a.slug}/`}>{a.h1}</a><br /><span class="small muted">{a.description}</span></li>)}</ul>}
+        {mg.length > 0 && <p class="small">已并入专题：{mg.map((a, i) => <>{i > 0 && '；'}{a.topic} → <a href={a.mergedInto}>{a.mergedInto}</a></>)}</p>}
+        {pl.length > 0 && <p class="small muted">待写：{pl.map((a) => a.topic).join('；')}</p>}
+      </section>
+    );
+  })}
+  <h2>写作原则</h2>
+  <p>每篇文章只解决读者的一个主要问题，先给结论，再解释原因和方法；首次出现的专业术语都会给出解释。没有做过的测试不会写成测试结论，品牌方的说法会注明是品牌说明。完整规范见<a href="/editorial-policy/">编辑政策</a>。</p>
+</ArticleLayout>

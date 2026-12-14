@@ -1,0 +1,10 @@
+---
+// 品牌 LOGO：只使用项目资料中真实存在的 LOGO 文件；缺失时显示品牌首字文本块（不伪造 LOGO）。
+interface Props { p: { logo: string | null; shortName: string }; size?: 'sm' | 'md' | 'lg'; lazy?: boolean }
+const { p, size = 'md', lazy = true } = Astro.props;
+const px = size === 'lg' ? 72 : size === 'sm' ? 28 : 40;
+const cls = size === 'lg' ? 'logo-lg' : size === 'sm' ? 'logo-sm' : '';
+---
+{p.logo
+  ? <span class={`logo-box ${cls}`}><img src={p.logo} alt={`${p.shortName} 品牌 LOGO`} width={px} height={px} loading={lazy ? 'lazy' : 'eager'} decoding="async" /></span>
+  : <span class={`logo-box logo-text ${cls}`} aria-hidden="true">{p.shortName.slice(0, 1)}</span>}

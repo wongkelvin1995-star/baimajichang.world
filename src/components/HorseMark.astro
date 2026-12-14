@@ -1,0 +1,11 @@
+---
+// 白马机场原创品牌标志：深一点的白马蓝圆角底 + 白色马头侧影。不使用任何其他品牌的商标。
+interface Props { size?: number; class?: string; title?: string }
+const { size = 40, class: cls = 'brand-mark', title } = Astro.props;
+---
+<svg class={cls} width={size} height={size} viewBox="0 0 64 64" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="#4A6D9C" />
+  <path d="M14 60 L18 40 C17 30 21 21 29 15 L30 6 L36 12 C43 13 49 18 52 25 L56 33 C57 37 54 40 50 38.5 L44 36 C41 35.5 39.5 37.5 40 41 L42 60 Z" fill="#FFFFFF" />
+  <path d="M28.5 16 C22.5 21 19.5 29 20 38 M24 20 C21 25 20.5 31 21.5 36" stroke="#B8CCE4" stroke-width="2.4" fill="none" stroke-linecap="round" />
+  <circle cx="41.5" cy="22.5" r="2" fill="#24354B" />
+</svg>

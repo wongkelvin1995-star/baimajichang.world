@@ -1,0 +1,7 @@
+---
+// 推广链接统一出口：rel="sponsored nofollow noopener"，文字中注明“推广链接”。
+interface Props { p: { affiliate: string; shortName: string }; variant?: 'btn' | 'text'; label?: string }
+const { p, variant = 'btn', label } = Astro.props;
+const text = label || `前往${p.shortName}官网（推广链接）`;
+---
+<a class={variant === 'btn' ? 'btn' : undefined} href={p.affiliate} rel="sponsored nofollow noopener" target="_blank">{text}</a>

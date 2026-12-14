@@ -1,0 +1,78 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { getProviders, byTag, yuan } from '../lib/providers.mjs';
+
+const all = getProviders();
+const trial = all.filter((p) => p.pricing.hasTrialPack || p.pricing.hasShort);
+const noRefund = all.filter((p) => p.support.refundClass === 'no');
+const undisclosed = all.filter((p) => ['undisclosed', null].includes(p.support.refundClass));
+const easy = byTag('clientEasy');
+const minP = all.slice().sort((a, b) => a.pricing.minMonthly.amount - b.pricing.minMonthly.amount)[0];
+---
+<ArticleLayout url="/beginner/" disclosure="links"
+  lead="第一次选机场，不需要先弄懂所有技术细节。按下面五个步骤走：弄懂基本概念 → 确定预算和流量 → 确认设备与客户端 → 看线路与测试资料 → 小额试用。每一步都附有对应的资料与专题。"
+  related={[{ name: '什么是机场', url: '/knowledge/airport/' }, { name: '新手套餐价格', url: '/pricing/' }, { name: '客户端知识', url: '/clients/' }, { name: '稳定节点知识', url: '/topics/stable/' }, { name: '机场跑路风险', url: '/security/provider-risk/' }, { name: '全部机场品牌', url: '/providers/' }]}
+  sources={['文中品牌数量、价格与条款统计来自资料库（2026-12-09 核对），以各品牌官网为准。', '本站没有对任何品牌做过独立测试；推荐顺序由站长提供，含推广关系。']}>
+  <h2>开始之前：先确认三件事</h2>
+  <ol>
+    <li><strong>你用来做什么？</strong>查资料、用 AI、看视频、跨境办公，需求不同，看的指标也不同；</li>
+    <li><strong>在哪些设备上用？</strong>Windows、Mac、安卓手机、iPhone，还是路由器；</li>
+    <li><strong>是否了解所在地的规定？</strong>使用任何网络服务前，请先了解并遵守所在地法律法规与服务条款。</li>
+  </ol>
+
+  <h2>第一步：弄懂五个基本概念</h2>
+  <p>只要知道<strong>节点、线路、订阅、客户端、用户中心</strong>这五个词，就能读懂大多数套餐页。花十分钟读<a href="/knowledge/airport/">什么是机场</a>，遇到不认识的词再查<a href="/articles/glossary/">机场术语速查表</a>。这一步的目的不是成为专家，而是避免因为看不懂而被宣传语带着走。</p>
+
+  <h2>第二步：确定预算和每月流量</h2>
+  <p>资料库 34 家品牌的最低月付从 {yuan(minP.pricing.minMonthly.amount)}（{minP.shortName}）到 ¥30 不等，常规入门档多为每月 100–170 GB。新手可以这样定预算：</p>
+  <ul>
+    <li><strong>只是试试</strong>：选 ¥20 以内的月付或体验小包。资料库中有 {trial.length} 家品牌提供月付 ¥15 以内的档位或按天 / 按周的短期套餐；</li>
+    <li><strong>日常稳定使用</strong>：¥20–¥30 的入门档通常够浏览网页、用 AI 工具和偶尔看视频；</li>
+    <li><strong>经常看高清视频或下载</strong>：先用入门档观察一周的实际用量，再决定是否升级。</li>
+  </ul>
+  <p>比较价格时，用“年付折月价”和“每 GB 成本”两个公式，见<a href="/topics/value/">性价比机场对照</a>；用量估算见<a href="/articles/how-much-traffic/">每月需要多少流量</a>。全部套餐按预算整理在<a href="/pricing/">新手套餐价格</a>。</p>
+
+  <h2>第三步：确认设备和客户端</h2>
+  <p>资料库中的品牌都提供专属客户端，账号登录即可连接，这是新手最省事的方式。需要留意三个细节：</p>
+  <ul>
+    <li><strong>平台是否齐全</strong>：按本站规则，{easy.length} 家品牌写明四大平台都有专属客户端且 iOS 不需要借助第三方应用；</li>
+    <li><strong>iPhone 怎么用</strong>：部分品牌的 iOS 需要通过 Nextin 登录，或者用 Shadowrocket 导入订阅，见<a href="/clients/shadowrocket/">Shadowrocket 须知</a>；</li>
+    <li><strong>第三方客户端怎么申请</strong>：想用 Clash 等客户端，所有品牌都需要先联系客服获取订阅链接，见<a href="/clients/clash/">Clash节点知识</a>。</li>
+  </ul>
+
+  <h2>第四步：看线路与测试资料（并知道它们的局限）</h2>
+  <p>套餐页上的“IEPL / IPLC 专线”“不限速”“晚高峰不降速”都是品牌说法，用户无法直接核验。资料库中部分品牌附有站长或品牌方提供的测速记录，阅读时先看三件事：<strong>什么时段测的、在什么网络环境下测的、由谁提供</strong>。凌晨的读数和晚高峰的读数不能放在一起比较，单次测试也不能证明长期稳定。方法见<a href="/articles/read-speed-test/">怎样读懂机场测速图</a>与<a href="/topics/stable/">稳定节点知识</a>。</p>
+
+  <h2>第五步：小额试用，再决定长期方案</h2>
+  <ol>
+    <li>只从品牌官网注册、付款，价格与优惠以结算页为准；</li>
+    <li>第一次只买月付或最短周期；</li>
+    <li>在你最常用的时段，尤其是晚上 20:00–23:00，连续使用几天；</li>
+    <li>保存订单、套餐页截图和条款，见<a href="/articles/refund-evidence/">退款前要保存哪些证据</a>；</li>
+    <li>满意之后再考虑季付或年付，不要一次买两年、三年。</li>
+  </ol>
+  <p>这一步之所以重要，是因为退款条件差别很大：资料库中有 {noRefund.length} 家品牌写明不支持退款，另有 {undisclosed.length} 家没有公开退款条款或资料库未收录。</p>
+
+  <h2>新手选购检查表</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">检查项</th><th scope="col">在哪里看</th></tr></thead>
+    <tbody>
+      <tr><td>月付价格与每月流量是否符合预算</td><td>品牌档案页“套餐价格与购买门槛”</td></tr>
+      <tr><td>自己的设备是否在支持列表中</td><td>品牌档案页“客户端、设备与订阅”</td></tr>
+      <tr><td>是否限制设备数</td><td>品牌档案页“客户端、设备与订阅”</td></tr>
+      <tr><td>退款条款是怎样写的</td><td>品牌档案页“客服、退款与付款”</td></tr>
+      <tr><td>有没有测试记录、记录是谁提供的</td><td>品牌档案页“测速与检测记录”</td></tr>
+      <tr><td>优惠码是否适用于你要买的套餐</td><td>品牌档案页“优惠码”</td></tr>
+      <tr><td>官网地址是否来自官方渠道</td><td><a href="/security/fake-websites/">假机场官网识别</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>常见的四个错误决定</h2>
+  <ul>
+    <li>因为折扣大就买长周期——预付越久，风险越集中，见<a href="/security/provider-risk/">机场跑路风险</a>；</li>
+    <li>因为节点多就认为更稳——稳定性取决于线路与带宽规划，而不是节点数量；</li>
+    <li>因为免费就使用来源不明的节点——见<a href="/security/free-nodes/">永久免费节点风险</a>；</li>
+    <li>从搜索结果或网盘下载客户端——客户端只从品牌官网下载。</li>
+  </ul>
+  <p>准备好之后，可以到<a href="/providers/">全部机场品牌</a>按预算与类别筛选，再打开两三家的档案页仔细对比。</p>
+</ArticleLayout>

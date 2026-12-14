@@ -1,0 +1,89 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getProviders, clean } from '../../lib/providers.mjs';
+
+const all = getProviders();
+const charts = all
+  .flatMap((p) => p.tests.groups.filter((g) => g.type === 'latency-chart').map((g) => ({ p, g, start: Number((g.when.match(/(\d{2}):\d{2}–/) || [])[1]) })))
+  .sort((a, b) => a.start - b.start);
+const brandSpeed = all.filter((p) => p.tests.groups.some((g) => g.type === 'brand-speed'));
+const webmaster = all.filter((p) => p.tests.groups.some((g) => g.type === 'webmaster-test'));
+const none = all.filter((p) => p.tests.status === 'none');
+const slot = (g) => (g.when.match(/(\d{2}:\d{2}–\d{2}:\d{2})/) || [])[1];
+const period = (g) => clean(g.items.find((i) => i.k === '测试时段')?.v || '').replace(/^.*?\d{2}:\d{2}–\d{2}:\d{2}，?/, '');
+---
+<ArticleLayout url="/topics/stable/"
+  lead="“稳定节点”是每家机场都会说的词，但稳定性只能靠长时间、多时段的记录来证明。本文先解释影响稳定性的因素和几个常用指标，再把资料库中现有的节点延迟记录及其局限一并列出。"
+  related={[{ name: '怎样读懂机场测速图', url: '/articles/read-speed-test/' }, { name: '机场晚高峰为什么会变慢', url: '/articles/evening-peak/' }, { name: '延迟、丢包与带宽', url: '/articles/latency-loss-bandwidth/' }, { name: '什么是节点', url: '/knowledge/nodes/' }, { name: 'IPLC 专线是什么', url: '/knowledge/iplc/' }]}
+  sources={['延迟截图与测速记录来自资料库（2026-12-09 核对），由站长或品牌方提供，本站没有对任何品牌进行独立测试。', '截图中的延迟为客户端显示的读数，不等于下载速度，也不等于真实的跨境往返时延。']}>
+  <h2>“稳定”到底指什么</h2>
+  <p>对用户来说，“稳定”通常包含三层意思：<strong>连得上</strong>（节点有响应、不频繁掉线）、<strong>不忽快忽慢</strong>（延迟和速度波动小）、<strong>高峰期也能用</strong>（晚上 8 点到 11 点不明显变差）。一张截图最多只能回答第一层问题的一小部分。</p>
+
+  <h2>影响节点稳定性的因素</h2>
+  <ul>
+    <li><strong>线路类型</strong>：专线通常不和公网抢国际出口，高峰期受影响较小，见<a href="/knowledge/iepl/">IEPL 专线</a>；</li>
+    <li><strong>带宽与用户数</strong>：同一条线路卖给的人越多，高峰期越容易拥挤；</li>
+    <li><strong>出口服务器质量</strong>：服务器所在机房、负载和维护水平；</li>
+    <li><strong>你自己的网络</strong>：家庭宽带运营商、Wi-Fi 信号、所在城市都会影响体验；</li>
+    <li><strong>目标网站</strong>：有些问题出在网站本身，而不是节点。</li>
+  </ul>
+
+  <h2>判断稳定性要看的指标</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">指标</th><th scope="col">含义</th><th scope="col">怎么看</th></tr></thead>
+    <tbody>
+      <tr><td>响应率</td><td>测试时有读数的节点占全部节点的比例</td><td>单次 100% 不代表长期在线</td></tr>
+      <tr><td>延迟</td><td>数据往返的大致时间（ms）</td><td>同一地区节点之间差距小，说明比较整齐</td></tr>
+      <tr><td>抖动</td><td>延迟的波动幅度</td><td>视频会议、游戏对抖动敏感</td></tr>
+      <tr><td>丢包</td><td>传输中丢失的数据比例</td><td>丢包会导致卡顿、重连</td></tr>
+      <tr><td>多时段表现</td><td>不同时段的读数变化</td><td>最重要，但需要长期记录</td></tr>
+    </tbody>
+  </table></div>
+  <p>这些指标的通俗解释见<a href="/articles/latency-loss-bandwidth/">延迟、丢包与带宽</a>。</p>
+
+  <h2>资料库中的节点延迟记录</h2>
+  <p>资料库为 {charts.length} 家品牌收录了站长提供的客户端延迟截图。下表<strong>按测试时段排列，不按成绩排列</strong>：每张图的日期、时段、网络环境都不同，横向比较没有意义。</p>
+  <div class="table-wrap"><table class="table mid-table">
+    <caption>站长提供的节点延迟截图汇总（非本站测试；平均延迟不含超时节点）</caption>
+    <thead><tr><th scope="col">时段</th><th scope="col">时段属性（资料原文）</th><th scope="col">品牌</th><th scope="col" class="num">节点 / 响应</th><th scope="col" class="num">平均</th><th scope="col" class="num">最低–最高</th><th scope="col">日期</th></tr></thead>
+    <tbody>
+      {charts.map(({ p, g }) => (
+        <tr>
+          <td class="nowrap">{slot(g)}</td><td class="small">{period(g)}</td><td class="nowrap"><a href={p.url}>{p.shortName}</a></td>
+          <td class="num">{g.core.nodes} / {g.core.responded}</td><td class="num">{g.core.avgMs} ms</td><td class="num">{g.core.minMs}–{g.core.maxMs} ms</td><td class="small">{g.when.split('，')[0]}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+  <h3>从这些截图里能读出什么</h3>
+  <ul>
+    <li><strong>地区规律比较一致</strong>：多张图里，新加坡、香港、台湾节点的读数明显低于美国节点，这和物理距离有关；</li>
+    <li><strong>同地区节点的整齐程度</strong>：有的图里同一地区 20 个节点的读数只差几毫秒，有的则有个别节点明显偏高或超时；</li>
+    <li><strong>自动选择不一定最低</strong>：几张图同时记录了“自动选择”的读数，有时高于手动挑选的近距离节点；</li>
+    <li><strong>超时节点的存在</strong>：部分截图中有 1–3 个节点超时，这时同地区的备用节点就很重要。</li>
+  </ul>
+  <h3>从这些截图里读不出什么</h3>
+  <ul>
+    <li>读不出长期稳定性：每张图只是一个小时内的一次截图；</li>
+    <li>读不出下载速度：延迟不等于带宽，看视频是否流畅还要看速度；</li>
+    <li>读不出你的体验：测试地点只写了“中国”，没有省市与运营商；</li>
+    <li>读不出品牌之间的高低：测试时段不同，凌晨和晚高峰的读数不可比较。</li>
+  </ul>
+
+  <h2>其他测速与检测记录</h2>
+  <ul>
+    <li><strong>品牌方提供的测速</strong>（{brandSpeed.length} 家：{brandSpeed.map((p, i) => <>{i > 0 && '、'}<a href={p.url}>{p.shortName}</a></>)}）：使用 9 Gbps 测试线路，读数反映节点带宽上限，远高于家庭宽带能达到的速度；</li>
+    <li><strong>站长提供的测速</strong>（{webmaster.length} 家：{webmaster.map((p, i) => <>{i > 0 && '、'}<a href={p.url}>{p.shortName}</a></>)}）：单个节点、单次测试；</li>
+    <li><strong>暂无记录</strong>：{none.length} 家品牌在资料库中标注为“待观察”，没有任何测速或检测记录。</li>
+  </ul>
+
+  <h2>新手怎样自己判断稳定性</h2>
+  <ol>
+    <li>第一次只买月付或最短周期；</li>
+    <li>在你最常用的时段，尤其是晚上 20:00–23:00，连续使用 3–7 天；</li>
+    <li>记录常用的两三个节点：能不能连上、网页是否秒开、视频是否频繁缓冲；</li>
+    <li>遇到问题先换同地区节点，再换地区，排除自己网络的原因；</li>
+    <li>满意之后，再考虑季付或年付。</li>
+  </ol>
+  <p>白马新手友好度的“节点稳定性”维度要求至少连续 7 天、覆盖晚高峰的记录。目前本站没有这样的记录，因此该维度对所有品牌都显示“待评估”，见<a href="/methodology/">新手机场筛选标准</a>。</p>
+</ArticleLayout>

@@ -1,0 +1,64 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { ARTICLE_PLAN, SITE } from '../../lib/site.mjs';
+
+const published = ARTICLE_PLAN.filter((a) => a.status === 'published');
+const topics = [
+  { name: '新手选购指南', url: '/beginner/' }, { name: '什么是机场', url: '/knowledge/airport/' }, { name: '科学上网知识', url: '/knowledge/internet/' },
+  { name: '稳定节点知识', url: '/topics/stable/' }, { name: '客户端知识', url: '/clients/' }, { name: '机场跑路风险', url: '/security/provider-risk/' },
+];
+---
+<ArticleLayout url="/author/kelvin/" showAuthor={false}
+  related={[{ name: '编辑政策', url: '/editorial-policy/' }, { name: '商业关系披露', url: '/disclosure/' }, { name: '资料来源与核查说明', url: '/sources/' }, { name: '联系我们', url: '/contact/' }]}>
+  <div class="profile-head" style="margin-bottom:18px">
+    <img src="/images/author/kelvin-avatar.png" alt="作者凯文（Kelvin）的头像" width="160" height="160" style="border-radius:50%" decoding="async" />
+    <div>
+      <p style="margin:0;font-size:20px"><strong>凯文（Kelvin）</strong></p>
+      <p class="muted" style="margin:0">机场网络编辑爱好者 · 白马机场作者与内容编辑</p>
+    </div>
+  </div>
+
+  <p>你好，我是凯文，英文名 Kelvin，一名机场网络编辑爱好者。白马机场是我为零基础读者整理机场与网络知识的地方，我既是这里的作者，也是内容的编辑。</p>
+
+  <h2>我感兴趣的方向</h2>
+  <p>我关注机场服务、网络加速技术和互联网连接体验，也喜欢做内容编辑：把零散、难懂的信息整理成读得明白的文章。</p>
+
+  <h2>为什么在白马机场分享</h2>
+  <p>初衷很简单：把我了解到的网络知识整理清楚，帮助你看懂不同网络服务的特点、使用条件和选择方法，从而有更好的使用体验和选择。白马机场的读者大多是第一次接触机场的新手，所以这里的文章会先解释概念，再谈选择。</p>
+
+  <h2>这里写些什么</h2>
+  <p>在白马机场，我主要写四类内容：给新手的入门知识（机场、节点、订阅、客户端是什么）；套餐价格与流量的计算方法；品牌公开资料的整理与对照；以及跑路、仿冒官网、免费节点这类风险教育。我会尽量讲清原理和取舍，而不是只给一个结论。</p>
+  <ul>{topics.map((t) => <li><a href={t.url}>{t.name}</a></li>)}</ul>
+
+  <h2>我怎样写内容</h2>
+  <ul>
+    <li><strong>内容真实</strong>：不编造数据、评价和经历。没有做过的测试，不会写成测试结论；</li>
+    <li><strong>来源清楚</strong>：写明资料来自哪里、是什么时候的资料。服务商自己的说法，会注明是对方的说法；</li>
+    <li><strong>关系透明</strong>：涉及商业合作或推广的内容，会单独、如实地说明。</li>
+  </ul>
+
+  <h2>资料怎样核对</h2>
+  <p>品牌名称、套餐价格、流量额度、线路类型、退款政策等信息，我会对照原始资料逐项整理，并标明资料状态与资料时间。价格和线路会变，所以每个页面都会注明品牌资料的日期。资料库没有收录的字段，我会如实写“资料库未收录”，不推测填充。</p>
+
+  <h2>关于推荐与评分</h2>
+  <p>推荐会写明依据，也会写明不适合哪些人。评分只依据可验证的资料；目前我还没有做系统的测试，所以暂不给任何品牌打总分，只评估了有公开资料可依的“套餐价格与购买门槛”一个维度。方法公开在<a href="/methodology/">新手机场筛选标准</a>。</p>
+
+  <h2>发布前的检查</h2>
+  <p>每篇文章发布前，我会检查标题与正文是否一致、时间是否真实、资料来源是否齐全，以及该披露的关系是否已经披露。</p>
+
+  <h2>长期目标</h2>
+  <p>我希望把这件事长期做下去：持续分享网络知识，保持内容真实，让“凯文（Kelvin）”成为你可以信任的来源。</p>
+
+  <h2 id="disclosure">商业关系披露</h2>
+  <p>本站的品牌链接含推广参数，读者通过链接注册或购买时，本站可能获得佣金。编辑推荐顺序由站长提供，含推广关系，不是测试排名。完整说明见<a href="/disclosure/">商业关系披露</a>。</p>
+
+  <h2>发现错误怎么办</h2>
+  <p>如果你发现文章中的信息有误或已经过期，请来信告诉我。我会先核实，确认后更正，并如实更新文章的修改时间，在<a href="/changelog/">更新日志</a>中记录。</p>
+
+  <h2>联系我</h2>
+  <p>邮箱：<a href={`mailto:${SITE.author.email}`}>{SITE.author.email}</a></p>
+
+  <h2>凯文在白马机场的文章</h2>
+  <ul>{published.map((a) => <li><a href={`/articles/${a.slug}/`}>{a.h1}</a></li>)}</ul>
+  <p class="small"><a href="/articles/">查看全部原创文章与写作计划</a></p>
+</ArticleLayout>

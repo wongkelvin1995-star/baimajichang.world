@@ -1,0 +1,16 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { CHANGELOG } from '../data/changelog.mjs';
+---
+<ArticleLayout url="/changelog/" showAuthor={false}
+  lead="只有事实、数据、结论或章节发生变化时才记为更新；修改错别字、调整样式不记入，也不改动页面的更新时间。"
+  related={[{ name: '编辑政策', url: '/editorial-policy/' }, { name: '资料来源与核查说明', url: '/sources/' }]}>
+  {CHANGELOG.map((c) => (
+    <section>
+      <h2><time datetime={c.date}>{c.date}</time> · {c.title}</h2>
+      <ul>{c.items.map((i) => <li>{i}</li>)}</ul>
+    </section>
+  ))}
+  <h2>年度内容说明</h2>
+  <p>首页围绕 2026 年度的新手选购建设。进入 2027 年后，会根据真实的新资料、品牌变化与套餐更新决定是否发布新的年度内容；不会只修改年份来制造“更新”。具有参考价值的年度内容会保留归档。</p>
+</ArticleLayout>

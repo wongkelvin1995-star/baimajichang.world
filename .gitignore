@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+
+# 本地工具配置
+.claude/
+
+# 内部资料，不入库（与站长其他项目一致）：
+# 原始品牌资料库、作者资料、带其他网站水印的测速截图、插画与背景原图
+source-materials/
+# 交付报告、审计结果与 SEO 登记文件（由脚本在本地生成）
+docs/
+# 验收日志、移动端截图、IndexNow 提交记录与状态
+logs/
+.indexnow-state.json

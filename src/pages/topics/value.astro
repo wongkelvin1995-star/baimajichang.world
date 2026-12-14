@@ -1,0 +1,57 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getProviders, dataPacks, yuan } from '../../lib/providers.mjs';
+
+const all = getProviders();
+const entries = all.map((p) => ({ p, e: p.pricing.entry })).sort((a, b) => a.e.perGbMonthly - b.e.perGbMonthly);
+const packs = dataPacks().sort((a, b) => a.perGb - b.perGb);
+const packMin = packs[0], packMax = packs[packs.length - 1];
+const f3 = (n) => (n == null ? '—' : `¥${n.toFixed(3)}`);
+---
+<ArticleLayout url="/topics/value/" disclosure="links"
+  lead="性价比不只看月付价格。本文用“每 GB 成本”和“年付折月价”两个公式，对资料库 34 家品牌的常规入门档进行对照，并说明为什么月度重置流量和一次性流量不能直接比较。"
+  related={[{ name: '便宜机场整理', url: '/topics/cheap/' }, { name: '新手套餐价格', url: '/pricing/' }, { name: '机场流量怎么算', url: '/knowledge/traffic/' }, { name: '不限时流量包是什么', url: '/articles/data-pack/' }, { name: '机场月付还是年付', url: '/articles/monthly-vs-yearly/' }]}
+  sources={['价格来自资料库（2026-12-09 核对），未计入优惠码折扣；以各品牌结算页为准。', '“常规入门档”指资料库中各品牌周期套餐的第一档常规套餐（不含 ¥15 体验小包与限时套餐）。']}>
+  <h2>两个公式</h2>
+  <p class="formula">每 GB 成本 = 对应周期实际付款金额 ÷ 对应周期可用总流量</p>
+  <p class="formula">年付折月价 = 实际年付金额 ÷ 12</p>
+  <p>举个例子：某套餐月付 ¥25、每月 150 GB，每 GB 成本约 ¥0.167；如果年付 ¥240，折月价就是 ¥20，按年付计算的每 GB 成本约 ¥0.133。年付更便宜，代价是一次预付 12 个月。</p>
+
+  <h2>三个计算口径的注意事项</h2>
+  <ul>
+    <li><strong>月度重置流量</strong>：没用完的流量会作废，所以“买得多”不一定“用得上”；</li>
+    <li><strong>一次性流量</strong>：流量不过期，单价通常更高，资料库中流量包的每 GB 成本在 {f3(packMin.perGb)}–{f3(packMax.perGb)} 之间；</li>
+    <li><strong>年付小包</strong>：折月价很低，但每月流量少，并且是一次预付全年。</li>
+  </ul>
+  <p>三种口径的数字<strong>不能放在一起排名</strong>。下面的对照只比较同一口径。</p>
+
+  <h2>常规入门档对照（按每 GB 成本排列）</h2>
+  <div class="table-wrap"><table class="table mid-table" style="min-width:860px">
+    <caption>34 家品牌常规入门档：月付每 GB 成本从低到高；数字越低只说明单价越低，不代表服务更好</caption>
+    <thead><tr><th scope="col">品牌</th><th scope="col">入门档</th><th scope="col" class="num">每月流量</th><th scope="col" class="num">月付</th><th scope="col" class="num">每 GB（月付）</th><th scope="col" class="num">年付折月价</th><th scope="col" class="num">每 GB（年付）</th></tr></thead>
+    <tbody>
+      {entries.map(({ p, e }) => (
+        <tr>
+          <td class="nowrap"><a href={p.url}>{p.shortName}</a>{p.tags.includes('pending') && <span class="tag tag-warn">待核查</span>}</td>
+          <td>{e.plan}</td><td class="num">{e.gb} GB</td><td class="num">{yuan(e.monthly)}</td><td class="num">{f3(e.perGbMonthly)}</td>
+          <td class="num">{e.yearlyPerMonth != null ? yuan(e.yearlyPerMonth) : '无年付'}</td><td class="num">{f3(e.perGbYearly)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+
+  <h2>不限时流量包对照（按每 GB 成本排列）</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">品牌</th><th scope="col">流量包</th><th scope="col" class="num">总流量</th><th scope="col" class="num">价格</th><th scope="col" class="num">每 GB</th></tr></thead>
+    <tbody>{packs.map((r) => <tr><td class="nowrap"><a href={r.provider.url}>{r.provider.shortName}</a></td><td>{r.plan.name}{/365/.test(r.label || '') && <span class="tag tag-muted">有效期 365 天</span>}</td><td class="num">{r.gb} GB</td><td class="num">{yuan(r.price)}</td><td class="num">{f3(r.perGb)}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>单价之外，还要看什么</h2>
+  <p>“性价比”里的“性”，指的是你实际得到的体验，而这部分目前没有本站的测试资料。所以在比较单价之后，建议再看三件事：</p>
+  <ol>
+    <li><strong>条款</strong>：退款政策、设备数、优惠码限制，这些会直接影响你的实际成本；</li>
+    <li><strong>线路资料</strong>：同样的单价，专线与普通中转的定价逻辑不同，见<a href="/knowledge/iepl/">IEPL 专线</a>；</li>
+    <li><strong>自己的用量</strong>：用量小的人追求大流量的低单价，往往是在为用不完的流量付费，估算方法见<a href="/articles/how-much-traffic/">每月需要多少流量</a>。</li>
+  </ol>
+  <p>白马新手友好度中的“套餐价格与购买门槛”维度，综合了最低月付、入门档每 GB 成本和付款形态三项，规则公开在<a href="/methodology/">新手机场筛选标准</a>。</p>
+</ArticleLayout>

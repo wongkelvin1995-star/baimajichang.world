@@ -1,0 +1,60 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { getProviders, getMeta } from '../lib/providers.mjs';
+
+const all = getProviders();
+const meta = getMeta();
+const basis = [...new Set(all.map((p) => p.verify.basis))].map((b) => ({ b, n: all.filter((p) => p.verify.basis === b).length }));
+const count = (t) => all.filter((p) => p.tests.groups.some((g) => g.type === t)).length;
+---
+<ArticleLayout url="/sources/"
+  lead="本页说明白马机场的资料从哪里来、什么时候核对、各类资料的可信程度与局限，以及本站目前没有独立测试的事实。"
+  related={[{ name: '编辑政策', url: '/editorial-policy/' }, { name: '新手机场筛选标准', url: '/methodology/' }, { name: '商业关系披露', url: '/disclosure/' }, { name: '更新日志', url: '/changelog/' }]}>
+  <h2>品牌资料库</h2>
+  <dl class="kv">
+    <dt>名称</dt><dd>《机场资料库（34 家）》</dd>
+    <dt>提供方</dt><dd>站长随推广链接与编辑推荐顺序一同提供</dd>
+    <dt>收录品牌</dt><dd>{meta.count} 家</dd>
+    <dt>资料库更新日期</dt><dd>{meta.sourceUpdated}</dd>
+    <dt>内容范围</dt><dd>品牌概况、基本信息、线路与节点、套餐价格、流量规则、客户端与订阅获取方式、流媒体与 AI、优惠码、客服、购买流程、测速与检测记录</dd>
+  </dl>
+  <p>资料库对 34 家品牌都标注了“已核实”，并注明了核对依据。依据分为以下几类（原文写法）：</p>
+  <ul>{basis.map((x) => <li>{x.b}：{x.n} 家</li>)}</ul>
+  <p><strong>本站的处理方式：</strong>按原文整理，不增删品牌，不补写资料中没有的事实；资料缺失的字段如实写“资料库未收录”。“已核实”是资料库自己的标注，本站没有逐项独立复核，因此在页面上写作“资料库标注已核实”。</p>
+
+  <h2>测速与检测记录的三种来源</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">来源</th><th scope="col" class="num">涉及品牌</th><th scope="col">主要局限</th></tr></thead>
+    <tbody>
+      <tr><td>站长提供的客户端延迟截图</td><td class="num">{count('latency-chart')}</td><td class="small">单次、单时段；测试地点只写“中国”，未注明省市与运营商；读数为延迟，不是速度</td></tr>
+      <tr><td>站长提供的测速记录</td><td class="num">{count('webmaster-test')}</td><td class="small">单个节点、单次测试</td></tr>
+      <tr><td>品牌方提供的测速</td><td class="num">{count('brand-speed')}</td><td class="small">利益相关方提供；测试线路带宽远高于家庭宽带</td></tr>
+      <tr><td>品牌方提供的连通性检测</td><td class="num">{count('brand-connectivity')}</td><td class="small">只代表当次能否连通，不等于能使用付费功能</td></tr>
+      <tr><td>暂无记录</td><td class="num">{all.filter((p) => p.tests.status === 'none').length}</td><td class="small">资料库标注“待观察”</td></tr>
+    </tbody>
+  </table></div>
+  <p>资料库还附有 6 张站长提供的延迟截图原图。截图上带有其他网站的水印，因此本站没有直接展示原图，而是把图中可识别的数据（测试时段、节点数、响应数、各地区延迟）整理成文字表格，放在对应品牌的档案页。图中无法识别的信息（如具体省市、运营商、客户端版本）一律视为未知。</p>
+
+  <h2>本站独立测试</h2>
+  <p><strong>目前没有。</strong>本站没有对任何品牌进行过上手测试、长期稳定性测试或客服响应测试。因此：</p>
+  <ul>
+    <li>全站不使用“亲测”“长期使用”等说法；</li>
+    <li>新手友好度的六个维度中，只有“套餐价格与购买门槛”可以评估，其余显示“待评估”；</li>
+    <li>“稳定”“安全”等描述只作为品牌说法呈现，或写明依据。</li>
+  </ul>
+
+  <h2>通识性知识</h2>
+  <p>知识学院与原创文章中的概念解释（例如 IEPL / IPLC、延迟与带宽、协议名称）属于通识性知识，由本站整理撰写。涉及法律合规的内容只作一般提醒，不构成法律意见。</p>
+
+  <h2>复核周期</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">资料类型</th><th scope="col">建议复核周期</th></tr></thead>
+    <tbody>
+      <tr><td>价格、优惠码、运营状态</td><td>30 天</td></tr>
+      <tr><td>测速与延迟数据</td><td>30 天（超期后标注“资料已过期”）</td></tr>
+      <tr><td>节点、线路、协议、客户端兼容性</td><td>90 天</td></tr>
+      <tr><td>退款政策与客服渠道</td><td>180 天</td></tr>
+    </tbody>
+  </table></div>
+  <p>资料库更新后，本站会重新导入并在<a href="/changelog/">更新日志</a>中记录变化。发现资料有误，请通过<a href="/contact/">联系我们</a>告知。</p>
+</ArticleLayout>

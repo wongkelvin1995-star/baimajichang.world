@@ -1,0 +1,100 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import { abs } from '../../lib/site.mjs';
+import { getProviders, CATEGORIES, yuan, clientSummary, subscriptionSummary, stabilitySummary, supportSummary } from '../../lib/providers.mjs';
+
+const all = getProviders();
+const catCount = (id) => all.filter((x) => x.tags.includes(id)).length;
+const itemList = {
+  '@type': 'ItemList',
+  '@id': `${abs('/providers/')}#list`,
+  name: '白马机场品牌资料库（编辑推荐顺序）',
+  numberOfItems: all.length,
+  itemListElement: all.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.shortName, url: abs(x.url) })),
+};
+const lead = `资料库共 ${all.length} 家品牌，核对日期 2026-12-09。下表按编辑推荐顺序列出 17 项新手关心的字段；价格来自资料库原文，“—”表示资料未提供。表格可左右滑动。`;
+---
+<ArticleLayout url="/providers/" disclosure="ranking" lead={lead} extraSchema={[itemList]}
+  related={[{ name: '新手套餐价格', url: '/pricing/' }, { name: '新手机场筛选标准', url: '/methodology/' }, { name: '客户端知识', url: '/clients/' }, { name: '新手选购指南', url: '/beginner/' }]}
+  sources={['品牌资料：资料库《机场资料库（34 家）》，标注 2026-12-09 核对，由站长提供；本站按原文整理，未独立复核。', '编辑推荐顺序与推广链接随资料库一同提供，含推广关系。']}>
+  <h2>新手分类规则</h2>
+  <p>白马机场按公开规则给品牌分类，一家品牌可以同时属于多个类别。分类只说明“资料中有什么”，不代表服务质量排名。</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">类别</th><th scope="col">规则</th><th scope="col" class="num">品牌数</th></tr></thead>
+    <tbody>{CATEGORIES.map((c) => <tr><td class="nowrap">{c.name}</td><td class="small">{c.rule}</td><td class="num">{catCount(c.id)}</td></tr>)}</tbody>
+  </table></div>
+
+  <h2>34 家品牌新手对照表</h2>
+  <div class="filters" id="pv-filters" aria-label="筛选品牌">
+    <label>预算 <select id="f-budget"><option value="">全部</option><option value="lt10">每月 10 元以内</option><option value="10-20">每月 10–20 元</option><option value="20-50">每月 20–50 元</option><option value="gt50">每月 50 元以上</option></select></label>
+    <label>类别 <select id="f-cat"><option value="">全部</option>{CATEGORIES.filter((c) => c.id !== 'general').map((c) => <option value={c.id}>{c.name}</option>)}</select></label>
+    <label>排序 <select id="f-sort"><option value="rank">编辑推荐顺序</option><option value="price">最低月付从低到高</option><option value="data">资料完整度从高到低</option></select></label>
+    <output id="f-count" aria-live="polite"></output>
+  </div>
+  <div class="table-wrap">
+    <table class="table wide-table" id="pv-table">
+      <caption>品牌新手对照表（17 项字段）：价格单位为人民币；“年付折月价”= 常规入门档年付 ÷ 12</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="sticky-col">品牌名称</th><th scope="col">LOGO</th><th scope="col">编辑推荐类别</th><th scope="col" class="num">最低月付</th><th scope="col" class="num">最低购买门槛</th>
+          <th scope="col">套餐流量</th><th scope="col" class="num">年付折月价</th><th scope="col">专属客户端</th><th scope="col">支持设备</th><th scope="col">第三方订阅条件</th>
+          <th scope="col">网络稳定性资料</th><th scope="col">客服与教程资料</th><th scope="col">品牌优点</th><th scope="col">使用限制</th><th scope="col">数据来源</th><th scope="col">核查日期</th><th scope="col">详情</th>
+        </tr>
+      </thead>
+      <tbody>
+        {all.map((x) => (
+          <tr data-rank={x.rank} data-price={x.pricing.minMonthly.amount} data-data={x.completeness.have} data-budget={x.pricing.bucket} data-cats={x.tags.join(' ')}>
+            <th scope="row" class="sticky-col"><span class="brand-cell"><span class="muted small">{String(x.rank).padStart(2, '0')}</span>{x.shortName}</span></th>
+            <td><BrandLogo p={x} size="sm" />{!x.logo && <span class="visually-hidden">暂无 LOGO</span>}</td>
+            <td class="small">{x.tagNames.join('、')}</td>
+            <td class="num">{yuan(x.pricing.minMonthly.amount)}</td>
+            <td class="num">{yuan(x.pricing.threshold.amount)}/{x.pricing.threshold.unit}</td>
+            <td class="small">入门档 {x.pricing.entry.gb} GB/月；最高 {x.pricing.maxMonthlyGb} GB/月</td>
+            <td class="num">{x.pricing.entry.yearlyPerMonth != null ? yuan(x.pricing.entry.yearlyPerMonth) : '—'}</td>
+            <td class="small">{clientSummary(x)}</td>
+            <td class="small">{x.client.platforms.length ? x.client.platforms.join('、') : '未列出'}{x.client.deviceLimited ? '；按套餐限设备数' : x.client.devices ? '；不限设备数' : ''}</td>
+            <td class="small">{subscriptionSummary(x)}</td>
+            <td class="small">{stabilitySummary(x)}</td>
+            <td class="small">{supportSummary(x)}</td>
+            <td class="small">{x.pros.slice(0, 2).join('；') || '—'}</td>
+            <td class="small">{x.cons.slice(0, 2).join('；')}</td>
+            <td class="small">资料库（{x.verify.basis}）</td>
+            <td class="nowrap small">{x.verify.date}</td>
+            <td class="nowrap"><a href={x.url}>{x.shortName}档案</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">筛选与排序需要浏览器启用 JavaScript；未启用时表格按编辑推荐顺序完整显示，内容不受影响。筛选结果不会生成新的网址。</p>
+
+  <h2>怎样使用这张表</h2>
+  <p>第一次看品牌对照表，建议先按三个问题缩小范围：<strong>预算多少</strong>（看“最低月付”和“最低购买门槛”）、<strong>用什么设备</strong>（看“专属客户端”和“支持设备”）、<strong>能接受多大风险</strong>（看“使用限制”里的退款与运营时间）。然后再打开两三家的档案页，对比完整套餐表、退款条款与测速记录的测试条件。</p>
+  <p>表中“网络稳定性资料”只说明资料库里有没有测速或检测记录，以及记录来自谁；它不是稳定性评分。所有记录都是站长或品牌方提供的单次测试，测试条件各不相同。</p>
+  <p>编辑推荐顺序第 21 位之后的品牌，资料库对新手关键资料的收录较少（不超过 6 项），统一列为“资料待核查”。它们的价格资料仍然完整，档案页会如实列出缺少的字段。</p>
+
+  <script is:inline>
+    (() => {
+      const box = document.getElementById('pv-filters');
+      const tbody = document.querySelector('#pv-table tbody');
+      if (!box || !tbody) return;
+      box.classList.add('is-ready');
+      const rows = Array.from(tbody.rows);
+      const $ = (id) => document.getElementById(id);
+      const apply = () => {
+        const b = $('f-budget').value, c = $('f-cat').value, s = $('f-sort').value;
+        let shown = 0;
+        rows.forEach((r) => {
+          const ok = (!b || r.dataset.budget === b) && (!c || r.dataset.cats.split(' ').includes(c));
+          r.hidden = !ok; if (ok) shown++;
+        });
+        const key = { rank: (r) => +r.dataset.rank, price: (r) => +r.dataset.price, data: (r) => -r.dataset.data }[s];
+        rows.slice().sort((a, z) => key(a) - key(z) || a.dataset.rank - z.dataset.rank).forEach((r) => tbody.appendChild(r));
+        $('f-count').textContent = `显示 ${shown} / ${rows.length} 家`;
+      };
+      ['f-budget', 'f-cat', 'f-sort'].forEach((id) => $(id).addEventListener('change', apply));
+      apply();
+    })();
+  </script>
+</ArticleLayout>

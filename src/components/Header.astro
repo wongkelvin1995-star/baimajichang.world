@@ -1,0 +1,31 @@
+---
+import HorseMark from './HorseMark.astro';
+import { NAV, SITE } from '../lib/site.mjs';
+interface Props { current: string }
+const { current } = Astro.props;
+const isCurrent = (u: string) => (u === '/' ? current === '/' : current.startsWith(u));
+---
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label={`${SITE.name}首页`}>
+      <HorseMark size={40} />
+      <span class="brand-text"><span class="brand-name">{SITE.name}</span><span class="brand-en">{SITE.nameEn}</span></span>
+    </a>
+    <nav class="nav-desktop" aria-label="主导航">
+      <ul>
+        {NAV.map((n) => <li><a href={n.url} aria-current={isCurrent(n.url) ? 'page' : undefined}>{n.name}</a></li>)}
+      </ul>
+    </nav>
+    <details class="nav-mobile">
+      <summary>菜单</summary>
+      <nav aria-label="移动端导航">
+        <ul>
+          {NAV.map((n) => <li><a href={n.url}>{n.name}</a></li>)}
+          <li><a href="/security/free-nodes/">风险教育</a></li>
+          <li><a href="/methodology/">筛选标准</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
