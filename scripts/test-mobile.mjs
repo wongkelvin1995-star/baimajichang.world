@@ -102,10 +102,10 @@ try {
   await page.goto(base + '/providers/', { waitUntil: 'load' });
   const expect1020 = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'providers.json'), 'utf8')).providers.filter((p) => p.pricing.bucket === '10-20').length;
   await page.select('#f-budget', '10-20');
-  const shown = await page.evaluate(() => [...document.querySelectorAll('#pv-table tbody tr')].filter((r) => !r.hidden).length);
-  if (shown !== expect1020) errors.push(`品牌筛选结果 ${shown} 行，应为 ${expect1020} 行`);
+  const shown = await page.evaluate(() => [...document.querySelectorAll('#pv-cards .pv-card')].filter((r) => !r.hidden).length);
+  if (shown !== expect1020) errors.push(`品牌筛选结果 ${shown} 张卡片，应为 ${expect1020} 张`);
   await page.select('#f-sort', 'price');
-  const sorted = await page.evaluate(() => [...document.querySelectorAll('#pv-table tbody tr')].filter((r) => !r.hidden).map((r) => +r.dataset.price));
+  const sorted = await page.evaluate(() => [...document.querySelectorAll('#pv-cards .pv-card')].filter((r) => !r.hidden).map((r) => +r.dataset.price));
   if (sorted.some((v, i) => i && v < sorted[i - 1])) errors.push('按价格排序结果不正确');
   await page.goto(base + '/pricing/', { waitUntil: 'load' });
   await page.select('#p-gb', '500');
@@ -120,12 +120,16 @@ try {
   for (const u of ['/', '/providers/', '/pricing/', '/faq/', '/providers/lingdongyun/']) {
     await nojs.goto(base + u, { waitUntil: 'load' });
     const r = await nojs.evaluate(() => ({
-      rows: document.querySelectorAll('main table tbody tr').length,
+      rows: document.querySelectorAll('main table tbody tr').length + [...document.querySelectorAll('#pv-cards .pv-card')].filter((c) => c.offsetParent !== null).length,
       visibleRows: [...document.querySelectorAll('main table tbody tr')].filter((r) => r.offsetParent !== null || r.closest('.table-wrap')).length,
       filtersHidden: [...document.querySelectorAll('.filters')].every((f) => getComputedStyle(f).display === 'none'),
       textLen: document.querySelector('main').innerText.length,
     }));
     noJsResults.push({ u, ...r });
+    if (u === '/providers/') {
+      const cardsVisible = await nojs.evaluate(() => [...document.querySelectorAll('#pv-cards .pv-card')].filter((c) => c.offsetParent !== null).length);
+      if (cardsVisible !== 34) errors.push(`/providers/ 关闭 JS 时只显示 ${cardsVisible} 张品牌卡片，应为 34 张`);
+    }
     if (!r.filtersHidden) errors.push(`${u} 关闭 JS 时仍显示无效的筛选控件`);
     if (r.textLen < 1500) errors.push(`${u} 关闭 JS 时正文过短（${r.textLen} 字）`);
   }
@@ -179,7 +183,7 @@ try {
   md += `## 二、宽度 × 页面矩阵\n\n| 页面 | ${WIDTHS.map((w) => w + 'px').join(' | ')} |\n| --- | ${WIDTHS.map(() => '---').join(' | ')} |\n`;
   for (const u of PAGES) md += `| ${u} | ${WIDTHS.map((w) => { const m = matrix.find((x) => x.w === w && x.u === u); return m.issues.length ? m.issues.join('、') : '✓'; }).join(' | ')} |\n`;
   md += `\n## 三、首页 H1 字号\n\n| 宽度 | H1 字号 |\n| --- | --- |\n${WIDTHS.map((w) => `| ${w}px | ${matrix.find((x) => x.w === w && x.u === '/').h1}px |`).join('\n')}\n\n`;
-  md += `## 四、关闭 JavaScript 的可读性\n\n| 页面 | 表格行数 | 筛选控件已隐藏 | 正文字数 |\n| --- | --- | --- | --- |\n${noJsResults.map((r) => `| ${r.u} | ${r.rows} | ${r.filtersHidden ? '是' : '否'} | ${r.textLen} |`).join('\n')}\n\n`;
+  md += `## 四、关闭 JavaScript 的可读性\n\n| 页面 | 表格行与品牌卡片数 | 筛选控件已隐藏 | 正文字数 |\n| --- | --- | --- | --- |\n${noJsResults.map((r) => `| ${r.u} | ${r.rows} | ${r.filtersHidden ? '是' : '否'} | ${r.textLen} |`).join('\n')}\n\n`;
   md += `## 五、截图\n\n截图保存在 \`logs/mobile/\`：首页 375 / 768 / 1440px，品牌档案 375px，品牌大全 390px。\n\n## 六、问题明细\n\n${errors.length ? errors.map((e) => '- ✗ ' + e).join('\n') : '- 无错误'}\n${warnings.length ? '\n' + warnings.map((w) => '- ! ' + w).join('\n') : '\n- 无提醒'}\n`;
   fs.writeFileSync(path.join(ROOT, 'docs', 'MOBILE-UI-AUDIT.md'), md, 'utf8');
 
